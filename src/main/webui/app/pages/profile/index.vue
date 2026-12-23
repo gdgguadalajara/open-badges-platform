@@ -47,7 +47,7 @@ onMounted(() => {
                 <p class="text-sm text-ink-soft break-all">{{ me?.account?.email }}</p>
             </div>
 
-            <ProfileProfileLinks
+            <ProfileLinks
                 :website-url="me?.account?.websiteUrl"
                 :github-url="me?.account?.githubUrl"
                 :gitlab-url="me?.account?.gitlabUrl"

@@ -99,7 +99,7 @@ useSeoMeta({
                     </p>
                 </div>
 
-                <ProfileProfileLinks
+                <ProfileLinks
                     :website-url="profile.websiteUrl"
                     :github-url="profile.githubUrl"
                     :gitlab-url="profile.gitlabUrl"

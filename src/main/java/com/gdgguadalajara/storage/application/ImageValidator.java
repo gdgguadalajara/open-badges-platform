@@ -225,12 +225,6 @@ public class ImageValidator {
         }
 
         if (usage == ImageUsage.AVATAR) {
-            if (width < LOGO_MIN_PX || height < LOGO_MIN_PX)
-                throw DomainException.badRequest(
-                        "La resolución de la foto de perfil es muy baja (mínimo " + LOGO_MIN_PX + "×" + LOGO_MIN_PX + " px)");
-            if (width > LOGO_MAX_PX || height > LOGO_MAX_PX)
-                throw DomainException.badRequest(
-                        "La foto de perfil excede el tamaño máximo permitido (" + LOGO_MAX_PX + "×" + LOGO_MAX_PX + " px)");
             if (width != height)
                 throw DomainException.badRequest("La foto de perfil debe ser cuadrada (proporción 1:1)");
             return;

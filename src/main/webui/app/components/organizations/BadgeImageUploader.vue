@@ -37,7 +37,7 @@ const helperTitle = computed(() => {
 })
 
 const helperSubtitle = computed(() => {
-    if (isAvatar.value) return '128×128 a 1024×1024 px (1:1) · Máx. 2 MB'
+    if (isAvatar.value) return 'Proporción cuadrada 1:1 · Máx. 2 MB'
     if (isLogo.value) return '128×128 a 1024×1024 px · Máx. 2 MB'
     return '256×256 a 1024×1024 px (1:1) · Máx. 2 MB'
 })
@@ -111,7 +111,7 @@ const onFileChange = async (event) => {
         img.onload = () => {
             const w = img.naturalWidth || img.width
             const h = img.naturalHeight || img.height
-            if (format !== 'svg') {
+            if (format !== 'svg' && !isAvatar.value) {
                 if (w < MIN_DIMENSION.value || h < MIN_DIMENSION.value) {
                     error.value = `Resolución muy baja (${w}×${h} px). Usa al menos ${MIN_DIMENSION.value}×${MIN_DIMENSION.value} px.`
                     resetInput(false)
