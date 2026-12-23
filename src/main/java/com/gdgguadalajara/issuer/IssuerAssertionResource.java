@@ -39,7 +39,7 @@ public class IssuerAssertionResource {
 
     @POST
     @Authenticated
-    @OrgRole({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })
     public List<Assertion> create(UUID issuerUuid, UUID badgeClassUuid, @Valid EmitBadgeRequest request) {
         return createAssertion.run(issuerUuid, badgeClassUuid, request);
     }

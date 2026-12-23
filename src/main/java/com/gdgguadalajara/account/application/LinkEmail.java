@@ -1,8 +1,8 @@
 package com.gdgguadalajara.account.application;
 
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.security.SecureRandom;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -22,7 +22,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class LinkEmail {
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$",
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
             Pattern.CASE_INSENSITIVE);
 
     private static final String CHAR_POOL = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -47,13 +47,13 @@ public class LinkEmail {
 
         var code = codeGenerator(12);
         var linked = new LinkedEmail();
-        linked.email = request.email();
+        linked.email = targetEmail;
         linked.verificationCode = code;
         linked.expiresAt = Instant.now().plus(Duration.ofMinutes(15));
         linked.account = account;
         linked.persistAndFlush();
 
-        sendLinkEmailMailNotification.run(targetEmail, TokenUtils.encodeToken(targetEmail, code)).replaceWithNull();
+        sendLinkEmailMailNotification.run(targetEmail, TokenUtils.encodeToken(targetEmail, code));
 
         return linked;
     }

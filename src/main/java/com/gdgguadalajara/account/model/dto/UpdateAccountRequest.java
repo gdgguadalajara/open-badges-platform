@@ -1,6 +1,7 @@
 package com.gdgguadalajara.account.model.dto;
 
-public record UpdateAccountRequest(
-        String name) {
+import jakarta.validation.constraints.NotBlank;
 
+public record UpdateAccountRequest(
+        @NotBlank(message = "El nombre es obligatorio") String name) {
 }

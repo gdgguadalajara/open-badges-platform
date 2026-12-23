@@ -14,6 +14,7 @@ import com.gdgguadalajara.membership.model.IssuerMember;
 import io.quarkus.oidc.OidcSession;
 import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -35,13 +36,13 @@ public class AuthenticationResource {
     public MeResponse me() {
         var account = getCurrentSession.run();
         var memberships = IssuerMember.<IssuerMember>list("account", account);
-        var emails = LinkedEmail.<LinkedEmail>list("account", account);
+        var emails = LinkedEmail.<LinkedEmail>list("account = ?1 and verified = true", account);
         return new MeResponse(account, memberships, emails.stream().map(e -> e.email).toList());
     }
 
     @POST
     @Path("/register")
-    public Account register(RegisterAccountRequest request) {
+    public Account register(@Valid RegisterAccountRequest request) {
         if (request.acceptedLegal() == null || !request.acceptedLegal())
             throw DomainException.badRequest("Debe aceptar los términos y condiciones");
         return registerAccount.run(request.name());

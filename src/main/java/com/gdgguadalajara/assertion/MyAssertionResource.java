@@ -34,7 +34,7 @@ public class MyAssertionResource {
 
     @PUT
     @Path("/{uuid}/visibility")
-    public MyAssertionResponse updateVisibility(UUID uuid, UpdateAssertionVisibilityRequest request) {
+    public MyAssertionResponse updateVisibility(UUID uuid, @Valid UpdateAssertionVisibilityRequest request) {
         return updateAssertionVisibility.run(uuid, request);
     }
 }

@@ -11,6 +11,7 @@ import com.gdgguadalajara.membership.model.dto.CreateIssuerMemberRequest;
 import com.gdgguadalajara.security.annotations.SecuredAction;
 
 import io.quarkus.security.Authenticated;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -29,7 +30,7 @@ public class MembershipResource {
     @Path("/issuers/{issuerUuid}/accounts")
     @Authenticated
     @SecuredAction({ MemberRole.OWNER })
-    public IssuerMember create(UUID issuerUuid, CreateIssuerMemberRequest request) {
+    public IssuerMember create(UUID issuerUuid, @Valid CreateIssuerMemberRequest request) {
         return createIssuerMember.run(issuerUuid, request);
     }
 
@@ -37,7 +38,7 @@ public class MembershipResource {
     @Path("/issuers/{issuerUuid}/accounts/{accountUuid}")
     @Authenticated
     @SecuredAction({ MemberRole.OWNER })
-    public void update(UUID issuerUuid, UUID accountUuid, CreateIssuerMemberRequest request) {
+    public void update(UUID issuerUuid, UUID accountUuid, @Valid CreateIssuerMemberRequest request) {
         updateIssuerMember.run(issuerUuid, accountUuid, request.role());
     }
 

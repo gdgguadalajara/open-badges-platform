@@ -71,7 +71,7 @@ public class IssuerBadgeClassResource {
     @POST
     @Authenticated
     @OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })
-    public BadgeClass create(UUID issuerUuid, CreateBadgeClassRequest request) {
+    public BadgeClass create(UUID issuerUuid, @Valid CreateBadgeClassRequest request) {
         return createBadgeClass.run(issuerUuid, request);
     }
 
