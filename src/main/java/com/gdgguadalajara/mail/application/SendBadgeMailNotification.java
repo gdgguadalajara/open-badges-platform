@@ -20,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SendBadgeMailNotification {
 
+    private static final int RESEND_BATCH_MAX_SIZE = 100;
+
     @Inject
     @RestClient
     ResendClient resendClient;
@@ -30,6 +32,9 @@ public class SendBadgeMailNotification {
     @ConfigProperty(name = "resend.api.key")
     String apiKey;
 
+    @ConfigProperty(name = "resend.batch.enabled", defaultValue = "true")
+    boolean batchEnabled;
+
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
     public String domain;
 
@@ -39,17 +44,33 @@ public class SendBadgeMailNotification {
     }
 
     public void run(List<SendBadgeMailNotificationRequest> requests) {
-        var sendEmailrequests = requests.stream().map(r -> new ResendRequest(
+        var sendEmailRequests = requests.stream().map(r -> new ResendRequest(
                 FROM,
                 r.email(),
                 "Has obtenido una insignia de " + r.assertion().badgeClass.issuer.name,
                 Templates.email(domain, r.assertion()).render()))
                 .toList();
 
-        try {
-            resendClient.sendEmail("Bearer " + apiKey, sendEmailrequests);
-        } catch (Exception e) {
-            e.printStackTrace();
+        var authorization = "Bearer " + apiKey;
+
+        if (batchEnabled) {
+            for (int i = 0; i < sendEmailRequests.size(); i += RESEND_BATCH_MAX_SIZE) {
+                var chunk = sendEmailRequests.subList(i, Math.min(i + RESEND_BATCH_MAX_SIZE, sendEmailRequests.size()));
+                try {
+                    resendClient.sendBatch(authorization, chunk);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            return;
+        }
+
+        for (var emailRequest : sendEmailRequests) {
+            try {
+                resendClient.sendEmail(authorization, emailRequest);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 }

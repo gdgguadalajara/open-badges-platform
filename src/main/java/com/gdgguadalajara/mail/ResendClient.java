@@ -10,12 +10,18 @@ import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 
-@Path("/emails/batch")
 @RegisterRestClient(configKey = "resend-api")
 public interface ResendClient {
 
     @POST
+    @Path("/emails")
     void sendEmail(
             @HeaderParam("Authorization") String authorization,
-            List<ResendRequest> request);
+            ResendRequest request);
+
+    @POST
+    @Path("/emails/batch")
+    void sendBatch(
+            @HeaderParam("Authorization") String authorization,
+            List<ResendRequest> requests);
 }

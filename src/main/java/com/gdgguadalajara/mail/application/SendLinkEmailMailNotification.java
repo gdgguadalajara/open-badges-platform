@@ -1,7 +1,5 @@
 package com.gdgguadalajara.mail.application;
 
-import java.util.List;
-
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -45,7 +43,7 @@ public class SendLinkEmailMailNotification {
                 Templates.email(domain + "/profile?verify=" + code, code).render());
 
         try {
-            resendClient.sendEmail("Bearer " + apiKey, List.of(request));
+            resendClient.sendEmail("Bearer " + apiKey, request);
         } catch (Exception e) {
             e.printStackTrace();
         }
