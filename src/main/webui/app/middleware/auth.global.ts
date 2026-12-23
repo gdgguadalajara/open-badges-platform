@@ -9,17 +9,14 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         'organizations-id',
         'u-accountUuid'
     ]
-    
+
     const isPublicRoute = publicRouteNames.includes(to.name as string)
     await fetchMe()
     if (!isPublicRoute) {
-        if (meResponse.value?.status && meResponse.value?.status >= 300 && meResponse.value?.status <= 399)
+        const status = meResponse.value?.status
+        if (!status || (status >= 300 && status <= 399) || status === 401)
             return navigateTo('/login')
-        if (
-            meResponse.value?.status && meResponse.value?.status >= 400
-            && meResponse.value?.status <= 499
-            && (to.path != '/register' && to.path != '/logout')
-        )
+        if (status === 404 && to.path !== '/register' && to.path !== '/logout')
             return navigateTo('/register')
     }
 });

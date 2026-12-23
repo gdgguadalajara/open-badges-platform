@@ -22,17 +22,19 @@ const createNewMember = (e) => postApiMembershipsIssuersIssuerUuidAccounts(issue
     email: e.target.email.value,
     role: e.target.role.value,
 })
-    .then(({ data, status }) => status != 200 ? Promise.reject(data) : Promise.resolve(data))
-    .then(data => me.value.account.email == data.account.email ? fetchMe() : Promise.resolve())
+    .then(({ data, status }) => status < 200 || status >= 300 ? Promise.reject(data) : Promise.resolve(data))
+    .then(data => me.value?.account?.email == data?.account?.email ? fetchMe(true) : Promise.resolve())
     .then(_ => e.target.reset())
     .then(_ => refresh())
     .then(_ => { createDialogOpen.value = false; toast.success({ title: 'Miembro creado' }) })
-    .catch(data => toast.error({ title: data.message }))
+    .catch(data => toast.error({ title: data?.message || 'Error al crear miembro' }))
 
 const deleteMember = (member) => deleteApiMembershipsIssuersIssuerUuidAccountsAccountUuid(member.issuer.id, member.account.id)
-    .then(_ => me.value.account.email == member.account.email ? fetchMe() : Promise.resolve())
+    .then(({ data, status }) => status < 200 || status >= 300 ? Promise.reject(data) : Promise.resolve())
+    .then(_ => me.value?.account?.email == member.account.email ? fetchMe(true) : Promise.resolve())
     .then(_ => refresh())
     .then(_ => { memberToDelete.value = null; toast.success({ title: 'Miembro eliminado' }) })
+    .catch(data => toast.error({ title: data?.message || 'Error al eliminar miembro' }))
 </script>
 
 <template>

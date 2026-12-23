@@ -1,14 +1,20 @@
 <script setup>
-const { meResponse, fetchMe } = useAuth()
+const route = useRoute()
+const { meResponse } = useAuth()
 
-onMounted(() => {
-    fetchMe()
-})
+const resolveSafeRedirect = () => {
+    const raw = typeof route.query.r === 'string' ? route.query.r : ''
+    return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/profile'
+}
 
 watchEffect(() => {
-    if (meResponse.value?.status && meResponse.value?.status >= 300 && meResponse.value?.status <= 399)
+    const status = meResponse.value?.status
+    if (!status) return
+    if (status === 200)
+        return navigateTo(resolveSafeRedirect())
+    if ((status >= 300 && status <= 399) || status === 401)
         return navigateTo(`/api/auth/login`, { external: true })
-    if (meResponse.value?.status && meResponse.value?.status >= 400 && meResponse.value?.status <= 499)
+    if (status === 404)
         return navigateTo('/register')
 })
 </script>

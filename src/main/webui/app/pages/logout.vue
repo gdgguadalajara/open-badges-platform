@@ -2,7 +2,9 @@
 const route = useRoute()
 
 onMounted(() => {
-    return navigateTo(`/api/auth/logout?r=` + route.query.r, { external: true })
+    const raw = typeof route.query.r === 'string' ? route.query.r : '/'
+    const safeRedirect = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
+    return navigateTo(`/api/auth/logout?r=${encodeURIComponent(safeRedirect)}`, { external: true })
 })
 </script>
 

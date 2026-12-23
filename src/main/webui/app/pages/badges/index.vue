@@ -56,10 +56,15 @@ const generateShareOnTwitterUrl = (assertion) => {
 }
 
 const shareDialog = ref(null)
+const shareDialogEl = ref(null)
 
 const openShare = (assertion) => {
     shareDialog.value = assertion
-    document.getElementById('share-dialog')?.showModal()
+    shareDialogEl.value?.showModal()
+}
+
+const closeShare = () => {
+    shareDialogEl.value?.close()
 }
 
 const prevPage = _ => setParam('page', params.value.page - 1)
@@ -167,10 +172,10 @@ watch(params, _ => refresh())
     </div>
 
     <!-- Share dialog -->
-    <dialog id="share-dialog" class="fixed inset-0 z-50 m-auto w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover backdrop:bg-black/50">
+    <dialog ref="shareDialogEl" id="share-dialog" class="fixed inset-0 z-50 m-auto w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover backdrop:bg-black/50">
         <div class="flex items-center justify-between mb-4">
             <h3 class="font-display text-lg font-bold">{{ shareDialog?.badgeClass?.name }}</h3>
-            <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="document.getElementById('share-dialog')?.close()">
+            <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="closeShare">
                 <Icon name="material-symbols:close" class="text-xl" />
             </button>
         </div>
