@@ -1,12 +1,18 @@
 package com.gdgguadalajara.storage.application;
 
-import com.gdgguadalajara.assertion.model.Assertion;
-import com.gdgguadalajara.common.model.DomainException;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import javax.imageio.*;
-import javax.imageio.metadata.*;
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.ImageWriter;
+import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.ImageOutputStream;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
@@ -14,8 +20,10 @@ import javax.xml.transform.stream.StreamResult;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-import java.awt.image.BufferedImage;
-import java.io.*;
+import com.gdgguadalajara.assertion.model.Assertion;
+import com.gdgguadalajara.common.model.DomainException;
+
+import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class BakeImage {
@@ -33,17 +41,28 @@ public class BakeImage {
 
     private byte[] bakeSvg(byte[] originalImage, Assertion assertion) throws Exception {
         var dbf = DocumentBuilderFactory.newInstance();
+        dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        dbf.setXIncludeAware(false);
+        dbf.setExpandEntityReferences(false);
+
         var db = dbf.newDocumentBuilder();
         var doc = db.parse(new ByteArrayInputStream(originalImage));
         var svg = doc.getDocumentElement();
 
         svg.setAttribute("xmlns:openbadges", "http://openbadges.org");
-        var openBangesAssetion = doc.createElement("openbadges:assertion");
-        openBangesAssetion.setAttribute("verify", String.format("%s/api/v2/assertions/%s", domain, assertion.id));
-        openBangesAssetion.setTextContent("<![CDATA[" + assertion.jsonPayload + "]]>");
-        svg.insertBefore(openBangesAssetion, svg.getFirstChild());
+        var openBadgesAssertion = doc.createElement("openbadges:assertion");
+        openBadgesAssertion.setAttribute("verify", String.format("%s/api/v2/assertions/%s", domain, assertion.id));
+        openBadgesAssertion.appendChild(doc.createCDATASection(assertion.jsonPayload));
+        svg.insertBefore(openBadgesAssertion, svg.getFirstChild());
 
         var tf = TransformerFactory.newInstance();
+        tf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+
         var transformer = tf.newTransformer();
         var os = new ByteArrayOutputStream();
         transformer.transform(new DOMSource(doc), new StreamResult(os));

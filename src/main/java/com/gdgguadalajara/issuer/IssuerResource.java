@@ -36,7 +36,7 @@ public class IssuerResource {
     @POST
     @Authenticated
     @SuperAdmin
-    public Issuer create(CreateIssuerRequest request) {
+    public Issuer create(@Valid CreateIssuerRequest request) {
         return createIssuer.run(request);
     }
 
