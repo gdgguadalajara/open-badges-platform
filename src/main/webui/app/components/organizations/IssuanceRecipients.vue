@@ -14,13 +14,32 @@ const { data: paginated, status, refresh } = useLazyAsyncData(
     { transform: (data) => data.data },
 )
 
-const statusOptions = ['CLAIMED', 'PENDING', 'REVOKED']
+const statusOptions: AssertionStatus[] = ['CLAIMED', 'PENDING', 'REVOKED']
 
-const applyStatus = (event) => setParam('status', event.target.value || null)
-const applySearch = (event) => setParam('search', event.target.value || null)
-const applyFrom = (event) => setParam('from', event.target.value || null)
-const applyTo = (event) => setParam('to', event.target.value || null)
-const resetFilters = () => { clearParam('status'); clearParam('search'); clearParam('from'); clearParam('to') }
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
+const applyStatus = (event: Event) => {
+    const value = (event.target as HTMLSelectElement).value || null
+    setParam({ status: value, page: 1 })
+}
+const applySearch = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value || null
+    if (searchTimer) clearTimeout(searchTimer)
+    searchTimer = setTimeout(() => setParam({ search: value, page: 1 }), 300)
+}
+const applyFrom = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value || null
+    setParam({ from: value, page: 1 })
+}
+const applyTo = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value || null
+    setParam({ to: value, page: 1 })
+}
+const resetFilters = () => setParam({ status: null, search: null, from: null, to: null, page: 1 })
+
+onBeforeUnmount(() => {
+    if (searchTimer) clearTimeout(searchTimer)
+})
 
 const statusBadge = (s: AssertionStatus) => ({
     CLAIMED: 'badge-success',
@@ -58,7 +77,7 @@ watch(params, () => refresh())
                     <label class="field-label" for="f-status">Estado</label>
                     <select id="f-status" class="select" :value="params.status || ''" @change="applyStatus">
                         <option value="">Todos</option>
-                        <option v-for="s in statusOptions" :key="s" :value="s">{{ s }}</option>
+                        <option v-for="s in statusOptions" :key="s" :value="s">{{ statusLabel(s) }}</option>
                     </select>
                 </div>
                 <div class="field">
@@ -76,10 +95,15 @@ watch(params, () => refresh())
             </div>
         </div>
 
-        <div v-if="status !== 'success'" class="px-6 pb-6">
+        <div v-if="status === 'pending'" class="px-6 pb-6">
             <div class="space-y-3">
                 <div v-for="i in 4" :key="i" class="skeleton h-12 rounded-lg"></div>
             </div>
+        </div>
+
+        <div v-else-if="status === 'error'" class="empty">
+            <p class="text-sm text-danger">Error al cargar los recipientes. Intenta de nuevo.</p>
+            <button class="btn btn-outline btn-sm" @click="refresh">Reintentar</button>
         </div>
 
         <div v-else-if="!paginated?.data?.length" class="empty">

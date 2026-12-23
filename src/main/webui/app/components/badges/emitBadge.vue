@@ -2,6 +2,7 @@
 import { postApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertions } from '~/services/issuer-assertion-resource/issuer-assertion-resource';
 
 const { issuerId, badgeId } = defineProps(['issuerId', 'badgeId'])
+const emit = defineEmits(['emitted'])
 
 const toast = useToast()
 const isLoading = ref(false)
@@ -9,16 +10,22 @@ const dialogOpen = ref(false)
 
 const emitBadgesSubmit = (e) => {
     if (isLoading.value) return
+    const emails = e.target.emails.value.split(',').map(email => email.trim()).filter(Boolean)
+    if (!emails.length) {
+        toast.error({ title: 'Ingresa al menos un correo electrónico válido' })
+        return
+    }
+    const evidenceUrl = e.target.evidence.value?.trim() || undefined
     isLoading.value = true
     postApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertions(issuerId, badgeId, {
-        emails: e.target.emails.value.split(',').map(email => email.trim()),
-        evidenceUrl: e.target.evidence.value,
+        emails,
+        evidenceUrl,
     })
-        .then(data => data.status == 200 ? Promise.resolve() : Promise.reject())
+        .then(res => res.status >= 200 && res.status < 300 ? Promise.resolve(res.data) : Promise.reject(res.data))
         .then(_ => e.target.reset())
         .then(_ => toast.success({ title: 'Insignias emitidas correctamente' }))
-        .then(_ => { dialogOpen.value = false })
-        .catch(_ => toast.error({ title: 'Error al emitir las insignias' }))
+        .then(_ => { dialogOpen.value = false; emit('emitted') })
+        .catch(err => toast.error({ title: err?.message || 'Error al emitir las insignias' }))
         .finally(() => isLoading.value = false)
 }
 </script>

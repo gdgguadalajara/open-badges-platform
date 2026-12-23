@@ -58,20 +58,20 @@ const initials = computed(() => {
                     <button class="btn btn-ghost btn-icon lg:hidden" aria-label="Abrir menú" :aria-expanded="mobileOpen"
                         @click="mobileOpen = !mobileOpen">
                         <div class="relative w-5 h-4">
-                            <span class="absolute left-0 top-0 h-0.5 w-full bg-ink transition-all duration-300"
-                                :class="mobileOpen ? 'top-1/2 -translate-y-1/2 rotate-45' : ''"></span>
+                            <span class="absolute left-0 h-0.5 w-full bg-ink transition-all duration-300"
+                                :class="mobileOpen ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-0'"></span>
                             <span class="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 w-full bg-ink transition-all duration-300"
                                 :class="mobileOpen ? 'opacity-0' : ''"></span>
-                            <span class="absolute left-0 bottom-0 h-0.5 w-full bg-ink transition-all duration-300"
-                                :class="mobileOpen ? 'bottom-1/2 translate-y-1/2 -rotate-45' : ''"></span>
+                            <span class="absolute left-0 h-0.5 w-full bg-ink transition-all duration-300"
+                                :class="mobileOpen ? 'bottom-1/2 translate-y-1/2 -rotate-45' : 'bottom-0'"></span>
                         </div>
                     </button>
 
                     <template v-if="me == null">
-                        <NuxtLink v-if="meResponse?.status == 404" to="/logout?r=login" class="btn btn-outline btn-sm">
+                        <NuxtLink v-if="meResponse?.status == 404" to="/logout?r=/login" class="btn btn-outline btn-sm">
                             Usar otra cuenta
                         </NuxtLink>
-                        <NuxtLink v-else :to="'/login?r=' + $route.path" class="btn btn-primary btn-sm">
+                        <NuxtLink v-else :to="'/login?r=' + encodeURIComponent($route.path)" class="btn btn-primary btn-sm">
                             Iniciar sesión
                         </NuxtLink>
                     </template>
@@ -81,7 +81,7 @@ const initials = computed(() => {
                                 {{ initials || '?' }}
                             </span>
                         </button>
-                        <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0
+                        <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0
                             absolute right-0 top-full mt-2 w-60 rounded-2xl border border-line bg-surface p-2 shadow-card-hover
                             transition-all duration-300 origin-top-right" role="menu">
                             <div class="px-3 py-2 border-b border-line mb-1">
@@ -96,7 +96,7 @@ const initials = computed(() => {
                                 <Icon name="material-symbols:workspace-premium" class="text-lg" />
                                 Mis credenciales
                             </NuxtLink>
-                            <NuxtLink to="/logout?r=" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
+                            <NuxtLink to="/logout?r=/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
                                 <Icon name="material-symbols:logout" class="text-lg" />
                                 Cerrar sesión
                             </NuxtLink>
@@ -117,6 +117,11 @@ const initials = computed(() => {
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
                         <Icon name="material-symbols:person" class="text-xl" />
                         Perfil
+                    </NuxtLink>
+                    <NuxtLink v-if="me" to="/logout?r=/" @click="mobileOpen = false"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
+                        <Icon name="material-symbols:logout" class="text-xl" />
+                        Cerrar sesión
                     </NuxtLink>
                 </nav>
             </div>

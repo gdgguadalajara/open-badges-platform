@@ -7,7 +7,7 @@ const toast = useToast()
 const { issuerUuid } = defineProps(['issuerUuid'])
 const { me, fetchMe } = useAuth()
 
-const { params, setParam } = useParams('getApiV2IssuersIssuerUuidMembers' + 'Params', { page: 1, sort: 'name' })
+const { params, setParam } = useParams('issuerMembers-' + issuerUuid, { page: 1, sort: 'name' })
 const { data: paginatedMembers, status, refresh } = useLazyAsyncData(() => getApiV2IssuersIssuerUuidMembers(issuerUuid, params.value),
     { transform: data => data.data })
 

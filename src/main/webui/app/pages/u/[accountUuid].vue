@@ -6,10 +6,10 @@ import { getApiV2AccountsAccountUuidAssertions } from '~/services/public-account
 const route = useRoute()
 const accountUuid = route.params.accountUuid
 
-const { params, setParam } = useParams('getApiV2AccountsAccountUuidAssertionsParams', { page: 1, size: 12 })
+const { params, setParam } = useParams('publicAccountAssertions-' + accountUuid, { page: 1, size: 12 })
 
-const { data: profilePayload, status: profileStatus } = useLazyAsyncData(() => getApiV2AccountsAccountUuid(accountUuid))
-const { data: assertionsPayload, refresh } = useLazyAsyncData(() =>
+const { data: profilePayload, status: profileStatus } = useLazyAsyncData('publicProfile-' + accountUuid, () => getApiV2AccountsAccountUuid(accountUuid))
+const { data: assertionsPayload, status: assertionsStatus, refresh } = useLazyAsyncData('publicAssertions-' + accountUuid, () =>
     getApiV2AccountsAccountUuidAssertions(accountUuid, params.value))
 
 watch(params, _ => refresh())
@@ -33,15 +33,15 @@ const copyProfileUrl = () => copy(profileUrl.value, 'Enlace de perfil copiado')
 const prevPage = _ => setParam('page', params.value.page - 1)
 const nextPage = _ => setParam('page', params.value.page + 1)
 
-useSeoMeta(() => ({
-    title: profile.value ? `Credenciales de ${profile.value.fullName}` : 'Perfil de credenciales',
-    ogTitle: profile.value ? `Credenciales de ${profile.value.fullName}` : 'Perfil de credenciales',
-    ogDescription: profile.value
+useSeoMeta({
+    title: () => (profile.value ? `Credenciales de ${profile.value.fullName}` : 'Perfil de credenciales'),
+    ogTitle: () => (profile.value ? `Credenciales de ${profile.value.fullName}` : 'Perfil de credenciales'),
+    ogDescription: () => (profile.value
         ? `${profile.value.totalPublic} insignias verificables en Open Badges Platform`
-        : 'Insignias digitales verificables',
-    ogImage: assertions.value?.data?.[0]?.badgeClassImageUrl || `${window.location.origin}/brand/logo.svg`,
+        : 'Insignias digitales verificables'),
+    ogImage: () => assertions.value?.data?.[0]?.badgeClassImageUrl || `${window.location.origin}/brand/logo.svg`,
     ogType: 'profile',
-}))
+})
 </script>
 
 <template>
@@ -92,8 +92,17 @@ useSeoMeta(() => ({
                 </button>
             </div>
 
+            <!-- Loading assertions -->
+            <div v-if="assertionsStatus === 'pending'" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div v-for="i in 4" :key="i" class="card p-4">
+                    <div class="skeleton aspect-square rounded-2xl"></div>
+                    <div class="skeleton h-4 w-3/4 mt-4"></div>
+                    <div class="skeleton h-3 w-1/2 mt-2"></div>
+                </div>
+            </div>
+
             <!-- Empty curriculum -->
-            <div v-if="!assertions?.data?.length" class="card">
+            <div v-else-if="!assertions?.data?.length" class="card">
                 <div class="empty">
                     <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-soft text-teal">
                         <Icon name="material-symbols:workspace-premium" class="text-3xl" />

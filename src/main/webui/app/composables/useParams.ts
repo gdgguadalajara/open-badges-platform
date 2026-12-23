@@ -1,10 +1,12 @@
-export default function (key: string, initialParas: { [x: string]: any }) {
-    const filters = useState(key, () => (initialParas ?? {}))
+export default function (key: string, initialParams: { [x: string]: any }) {
+    const filters = useState(key, () => ({ ...(initialParams ?? {}) }))
 
-    const setParam = (paramName: string | object, value: any) => {
-        if (typeof paramName == 'object')
+    const setParam = (paramName: string | Record<string, any>, value?: any) => {
+        if (typeof paramName === 'object' && paramName !== null) {
             filters.value = { ...filters.value, ...paramName }
-        filters.value[paramName as string] = value
+            return
+        }
+        filters.value[paramName] = value
     }
 
     const filteredParams = computed(() => Object.fromEntries(
@@ -13,9 +15,9 @@ export default function (key: string, initialParas: { [x: string]: any }) {
 
     const customFilters = computed(() => Object.entries(filteredParams.value)
         .filter(p =>
-            p[0] != 'size'
-            && p[0] != 'page'
-            && p[0] != 'sort'))
+            p[0] !== 'size'
+            && p[0] !== 'page'
+            && p[0] !== 'sort'))
 
     const clearParam = (param: string) => setParam(param, null)
 
@@ -29,8 +31,8 @@ export default function (key: string, initialParas: { [x: string]: any }) {
 }
 
 function isNotEmpty(value: any) {
-    if (!value) return false
+    if (value === null || value === undefined || value === '') return false
     if (Array.isArray(value) && value.length === 0) return false
-    if (typeof value === 'object' && Object.keys(value).length === 0) return false;
-    return true;
+    if (typeof value === 'object' && Object.keys(value).length === 0) return false
+    return true
 }
