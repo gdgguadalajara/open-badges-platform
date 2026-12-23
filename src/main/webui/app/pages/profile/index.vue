@@ -9,6 +9,9 @@ const initials = computed(() => {
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
 
+const linkedCount = computed(() => me.value?.linkedEmails?.length || 0)
+const orgCount = computed(() => me.value?.memberships?.length || 0)
+
 onMounted(() => {
     if (route.query.verify)
         navigateTo({ path: '/settings', query: { verify: route.query.verify } }, { replace: true })
@@ -16,42 +19,62 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="flex flex-col gap-8">
-        <!-- Compact identity header -->
-        <div class="card card-pad flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left min-w-0">
-                <div class="relative shrink-0">
-                    <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0e7490] to-[#0b1b33] text-xl font-bold text-white shadow-card">
-                        {{ initials || '?' }}
-                    </span>
-                    <span class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-success text-white border-2 border-surface">
-                        <Icon name="material-symbols:verified" class="text-xs" />
-                    </span>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="font-display text-2xl font-semibold tracking-tight truncate">{{ me?.account?.fullName }}</h1>
-                    <p class="text-sm text-ink-soft truncate">{{ me?.account?.email }}</p>
-                </div>
+    <div class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
+        <!-- Left profile sidebar -->
+        <aside class="card p-5 flex flex-col gap-5 lg:sticky lg:top-24">
+            <div class="flex items-start justify-between gap-3">
+                <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-xl font-semibold text-white shrink-0">
+                    {{ initials || '?' }}
+                </span>
+                <span class="badge badge-teal">Perfil público</span>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
-                <button v-if="me?.account?.id" type="button" class="btn btn-outline btn-sm"
-                    @click="copy(profileUrl, 'Enlace de perfil público copiado')">
-                    <Icon name="material-symbols:link" class="text-base" />
-                    Copiar perfil
-                </button>
-                <NuxtLink v-if="me?.account?.id" :to="`/u/${me.account.id}`" target="_blank" class="btn btn-outline btn-sm">
-                    <Icon name="material-symbols:open-in-new" class="text-base" />
-                    Ver público
+            <div class="flex flex-col gap-1 min-w-0">
+                <h1 class="font-display text-2xl font-semibold tracking-tight leading-snug text-ink break-words">
+                    {{ me?.account?.fullName }}
+                </h1>
+                <p class="text-sm text-ink-soft break-all">{{ me?.account?.email }}</p>
+            </div>
+
+            <div v-if="linkedCount > 0 || orgCount > 0" class="border-t border-line pt-4 flex flex-col gap-2.5 text-sm">
+                <NuxtLink v-if="linkedCount > 0" to="/settings"
+                    class="flex items-center gap-2.5 text-ink-soft hover:text-ink transition-colors">
+                    <Icon name="material-symbols:mail-outline" class="text-[18px] shrink-0" />
+                    <span class="tabular">{{ linkedCount }} {{ linkedCount === 1 ? 'correo vinculado' : 'correos vinculados' }}</span>
                 </NuxtLink>
-                <NuxtLink to="/settings" class="btn btn-ghost btn-sm">
-                    <Icon name="material-symbols:settings" class="text-base" />
+                <NuxtLink v-if="orgCount > 0" to="/hubs"
+                    class="flex items-center gap-2.5 text-ink-soft hover:text-ink transition-colors">
+                    <Icon name="material-symbols:domain" class="text-[18px] shrink-0" />
+                    <span class="tabular">{{ orgCount }} {{ orgCount === 1 ? 'organización' : 'organizaciones' }}</span>
+                </NuxtLink>
+            </div>
+
+            <div class="border-t border-line pt-4 flex items-center justify-between gap-2">
+                <NuxtLink to="/settings" class="btn btn-outline btn-sm">
+                    <Icon name="material-symbols:settings" class="text-[18px]" />
                     Configuración
                 </NuxtLink>
+                <div class="flex items-center gap-1.5">
+                    <NuxtLink v-if="me?.account?.id" :to="`/u/${me.account.id}`" target="_blank"
+                        class="btn btn-outline btn-icon btn-sm"
+                        aria-label="Ver perfil público"
+                        title="Ver perfil público">
+                        <Icon name="material-symbols:visibility" class="text-[18px]" />
+                    </NuxtLink>
+                    <button v-if="me?.account?.id" type="button"
+                        class="btn btn-outline btn-icon btn-sm"
+                        aria-label="Copiar enlace de perfil público"
+                        title="Copiar enlace de perfil"
+                        @click="copy(profileUrl, 'Enlace de perfil público copiado')">
+                        <Icon name="material-symbols:share" class="text-[18px]" />
+                    </button>
+                </div>
             </div>
-        </div>
+        </aside>
 
-        <!-- Credentials gallery -->
-        <ProfileMyCredentials />
+        <!-- Right badges gallery -->
+        <div class="min-w-0">
+            <ProfileMyCredentials />
+        </div>
     </div>
 </template>

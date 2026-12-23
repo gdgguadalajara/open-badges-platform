@@ -1,4 +1,5 @@
 <script setup>
+import dayjs from 'dayjs'
 import { getApiAdminMeAssertions } from '~/services/admin-resource/admin-resource'
 import { putApiMeAssertionsUuidVisibility } from '~/services/my-assertion-resource/my-assertion-resource'
 
@@ -14,9 +15,17 @@ const togglingId = ref(null)
 const shareDialog = ref(null)
 const shareModalOpen = ref(false)
 
+const formatDate = (iso) => dayjs(iso).format('DD MMM YYYY')
+
+const toggleSort = () => {
+    const next = params.value.sort === 'issuedOn,desc' ? 'issuedOn,asc' : 'issuedOn,desc'
+    setParam('sort', next)
+    setParam('page', 1)
+}
+
 const toggleVisibility = (assertion) => {
     if (assertion.isRevoked)
-        return toast.error({ title: 'No puedes cambiar la visibilidad de una credencial revocada' })
+        return toast.error({ title: 'No puedes cambiar la visibilidad de una insignia revocada' })
     togglingId.value = assertion.id
     putApiMeAssertionsUuidVisibility(assertion.id, { isPublic: !assertion.isPublic })
         .then(({ status }) => status == 200 ? Promise.resolve() : Promise.reject())
@@ -73,20 +82,23 @@ defineExpose({ refresh })
 
 <template>
     <section class="flex flex-col gap-5">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h2 class="font-display text-xl font-semibold">Mis insignias</h2>
-                <p class="text-sm text-ink-soft">Elige qué insignias mostrar en tu perfil público, compártelas o descárgalas.</p>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-baseline gap-3">
+                <h2 class="font-display text-2xl font-semibold tracking-tight text-ink">Mis insignias</h2>
+                <span v-if="paginatedAssertions?.meta?.totalRecords" class="font-mono text-xs text-ink-soft tabular">
+                    {{ paginatedAssertions.meta.totalRecords }}
+                </span>
             </div>
-            <span v-if="paginatedAssertions?.meta?.totalRecords" class="font-mono text-xs text-ink-soft tabular">
-                {{ paginatedAssertions.meta.totalRecords }} {{ paginatedAssertions.meta.totalRecords === 1 ? 'insignia' : 'insignias' }}
-            </span>
+            <button type="button" class="btn btn-outline btn-sm" @click="toggleSort">
+                <Icon name="material-symbols:sort" class="text-[18px]" />
+                {{ params.sort === 'issuedOn,asc' ? 'Más antiguas' : 'Más recientes' }}
+            </button>
         </div>
 
         <!-- Loading -->
-        <div v-if="status === 'pending'" class="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
-            <div v-for="i in 5" :key="i" class="card p-4">
-                <div class="skeleton aspect-square rounded-xl"></div>
+        <div v-if="status === 'pending'" class="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div v-for="i in 8" :key="i" class="card p-3 sm:p-4">
+                <div class="skeleton aspect-[5/4] rounded-lg"></div>
                 <div class="skeleton h-4 w-3/4 mt-4"></div>
                 <div class="skeleton h-3 w-1/2 mt-2"></div>
             </div>
@@ -95,7 +107,7 @@ defineExpose({ refresh })
         <!-- Error -->
         <div v-else-if="status === 'error'" class="card">
             <div class="empty">
-                <p class="text-sm text-danger">No se pudieron cargar tus insignias.</p>
+                <p class="text-sm text-danger">No se pudieron cargar tus insignias</p>
                 <button type="button" class="btn btn-outline btn-sm" @click="refresh">Reintentar</button>
             </div>
         </div>
@@ -105,36 +117,35 @@ defineExpose({ refresh })
             <div class="empty">
                 <Icon name="material-symbols:workspace-premium" class="text-3xl text-ink-soft" />
                 <h3 class="font-display text-lg font-semibold text-ink">Aún no tienes insignias</h3>
-                <p class="max-w-sm text-sm text-ink-soft">Cuando una organización te emita una insignia o reclames una por QR, aparecerá aquí.</p>
+                <p class="max-w-sm text-sm text-ink-soft">Cuando una organización te envíe una insignia o reclames una con código QR, aparecerá aquí.</p>
             </div>
         </div>
 
         <!-- Grid -->
         <template v-else>
-            <div class="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
-                <div v-for="assertion in paginatedAssertions.data" :key="assertion.id" class="card card-hover p-3 sm:p-4 flex flex-col min-w-0">
-                    <button type="button" @click="openAssertion(assertion)" class="block w-full" :aria-label="`Ver ${assertion.badgeClass.name}`">
-                        <div class="relative">
-                            <img :src="assertion.badgeClass.jsonPayload.image" :alt="assertion.badgeClass.name"
-                                class="aspect-square w-full rounded-xl object-contain bg-surface-2 p-2"
-                                :class="assertion.isRevoked ? 'opacity-60 grayscale' : ''" />
-                            <span v-if="assertion.isRevoked" class="absolute inset-0 flex items-center justify-center">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-danger px-3 py-1 text-xs font-semibold text-white shadow-card-hover">
-                                    <Icon name="material-symbols:block" class="text-base" />
-                                    Revocada
-                                </span>
-                            </span>
-                        </div>
+            <div class="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+                <article v-for="assertion in paginatedAssertions.data" :key="assertion.id"
+                    class="card card-hover p-3 sm:p-4 flex flex-col min-w-0">
+                    <button type="button" @click="openAssertion(assertion)"
+                        class="block w-full rounded-lg bg-surface-2 p-4 aspect-[5/4] flex items-center justify-center overflow-hidden"
+                        :aria-label="`Ver ${assertion.badgeClass.name}`">
+                        <img :src="assertion.badgeClass.jsonPayload.image" :alt="assertion.badgeClass.name"
+                            class="max-h-full max-w-full object-contain"
+                            :class="assertion.isRevoked ? 'opacity-50 grayscale' : ''" />
                     </button>
 
-                    <div class="mt-3.5 flex-1 flex flex-col gap-1">
-                        <h3 class="font-display text-sm font-semibold leading-snug line-clamp-2">{{ assertion.badgeClass.name }}</h3>
+                    <div class="mt-3 flex-1 flex flex-col gap-1 min-w-0">
+                        <h3 class="font-display text-sm font-semibold leading-snug text-ink line-clamp-2">
+                            {{ assertion.badgeClass.name }}
+                        </h3>
                         <p class="text-xs text-ink-soft line-clamp-1">{{ assertion.badgeClass.issuer?.name }}</p>
-                        <div class="flex items-center gap-1.5 mt-1">
-                            <span v-if="assertion.isRevoked" class="badge badge-danger">Revocada</span>
-                            <span v-else-if="assertion.isPublic" class="badge badge-teal">Pública</span>
-                            <span v-else class="badge badge-neutral">Privada</span>
-                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-ink-soft tabular">{{ formatDate(assertion.issuedOn) }}</span>
+                        <span v-if="assertion.isRevoked" class="badge badge-danger">Revocada</span>
+                        <span v-else-if="assertion.isPublic" class="font-medium text-teal">Pública</span>
+                        <span v-else class="text-ink-soft">Privada</span>
                     </div>
 
                     <div v-if="!assertion.isRevoked" class="mt-3 pt-3 border-t border-line grid grid-cols-3 gap-1.5">
@@ -146,16 +157,16 @@ defineExpose({ refresh })
                             :title="assertion.isPublic ? 'Ocultar del perfil público' : 'Mostrar en perfil público'"
                             @click="toggleVisibility(assertion)"
                         >
-                            <Icon :name="assertion.isPublic ? 'material-symbols:visibility-off' : 'material-symbols:visibility'" class="text-lg shrink-0" />
+                            <Icon :name="assertion.isPublic ? 'material-symbols:visibility-off' : 'material-symbols:visibility'" class="text-[18px] shrink-0" />
                         </button>
                         <button
                             type="button"
                             class="btn btn-outline btn-sm !px-0 min-w-0 w-full"
                             aria-label="Compartir insignia"
-                            title="Compartir o validar"
+                            title="Compartir o verificar"
                             @click="openShare(assertion)"
                         >
-                            <Icon name="material-symbols:share" class="text-lg shrink-0" />
+                            <Icon name="material-symbols:share" class="text-[18px] shrink-0" />
                         </button>
                         <a
                             :href="`/api/admin/assertions/${assertion.id}/bakedimage`"
@@ -165,10 +176,10 @@ defineExpose({ refresh })
                             aria-label="Descargar insignia"
                             title="Descargar imagen de la insignia"
                         >
-                            <Icon name="material-symbols:download" class="text-lg shrink-0" />
+                            <Icon name="material-symbols:download" class="text-[18px] shrink-0" />
                         </a>
                     </div>
-                </div>
+                </article>
             </div>
 
             <div class="mt-2">
@@ -178,22 +189,22 @@ defineExpose({ refresh })
     </section>
 
     <AppModal v-model="shareModalOpen" :title="shareDialog?.badgeClass?.name || 'Compartir insignia'"
-        subtitle="Comparte tu insignia, copia su enlace público o verifica su autenticidad.">
+        subtitle="Comparte tu insignia, copia su enlace público o verifica su autenticidad">
         <div v-if="shareDialog" class="grid gap-3">
             <a :href="generateShareOnLinkedinUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-navy btn-block">
-                <Icon name="material-symbols:work-outline" class="text-lg" />
+                <Icon name="material-symbols:work-outline" class="text-[18px]" />
                 Agregar a LinkedIn
             </a>
             <a :href="generateShareOnTwitterUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-outline btn-block">
-                <Icon name="material-symbols:share" class="text-lg" />
+                <Icon name="material-symbols:share" class="text-[18px]" />
                 Compartir en X / Twitter
             </a>
             <button type="button" @click="copy(assertionPublicUrl(shareDialog), 'Enlace público copiado')" class="btn btn-primary btn-block">
-                <Icon name="material-symbols:link" class="text-lg" />
+                <Icon name="material-symbols:link" class="text-[18px]" />
                 Copiar enlace público
             </button>
             <a href="https://openbadgesvalidator.imsglobal.org/" target="_blank" rel="noopener" class="btn btn-ghost btn-block">
-                <Icon name="material-symbols:verified" class="text-lg" />
+                <Icon name="material-symbols:verified" class="text-[18px]" />
                 Verificar autenticidad
             </a>
         </div>
