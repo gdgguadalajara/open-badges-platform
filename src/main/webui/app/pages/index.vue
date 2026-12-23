@@ -12,7 +12,7 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
             <div class="lg:col-span-6 flex flex-col items-start gap-6">
                 <span class="badge badge-gold">
                     <Icon name="material-symbols:verified" class="text-base" />
-                    Estándar Open Badges 2.0 (1EdTech)
+                    Compatible con Open Badges 2.0
                 </span>
 
                 <h1 class="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem] leading-[1.08] text-balance">
@@ -20,8 +20,8 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                 </h1>
 
                 <p class="max-w-xl text-base md:text-lg text-ink-soft leading-relaxed">
-                    Emite, aloja y valida credenciales conforme a Open Badges 2.0 con identidad soberana,
-                    imágenes horneadas en PNG o SVG y lista pública de revocación.
+                    Entrega y comparte insignias digitales oficiales para eventos, talleres y comunidades,
+                    listas para descargar o agregar directamente a LinkedIn.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -45,11 +45,11 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                             <AppLogo :size="24" />
                             <span class="font-mono text-xs text-ink-soft truncate">assertion.jsonld</span>
                         </div>
-                        <span class="badge badge-teal shrink-0">Verificación alojada</span>
+                        <span class="badge badge-teal shrink-0">Verificable en línea</span>
                     </div>
                     <pre class="overflow-x-auto bg-[#071223] p-5 font-mono text-xs leading-relaxed text-[#bae6fd] max-h-[380px]"><code>{{ formattedJson }}</code></pre>
                     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-5 py-3 text-xs text-ink-soft">
-                        <span>Destinatario protegido con SHA-256</span>
+                        <span>Correo del destinatario protegido</span>
                         <span class="font-mono tabular">application/ld+json</span>
                     </div>
                 </div>
@@ -71,10 +71,10 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                 <div class="card card-pad flex flex-col gap-3">
                     <div class="flex items-center gap-2.5 text-ink">
                         <Icon name="material-symbols:lock" class="text-xl text-teal shrink-0" />
-                        <h3 class="font-display text-lg font-semibold">Badge Baking y privacidad SHA-256</h3>
+                        <h3 class="font-display text-lg font-semibold">Imágenes con certificado incluido y privacidad</h3>
                     </div>
                     <p class="text-sm text-ink-soft leading-relaxed">
-                        Incrustamos la acreditación JSON-LD directamente en archivos PNG o SVG y resguardamos el correo del destinatario mediante hash criptográfico.
+                        Cada imagen descargada (PNG o SVG) incluye sus datos de verificación sin exponer públicamente tu correo electrónico.
                     </p>
                 </div>
 
@@ -84,7 +84,7 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                         <h3 class="font-display text-lg font-semibold">Portabilidad en cualquier plataforma</h3>
                     </div>
                     <p class="text-sm text-ink-soft leading-relaxed">
-                        Quienes reciben una insignia pueden descargarla, compartir su perfil público o agregarla a LinkedIn y backpacks compatibles con Open Badges 2.0.
+                        Quienes reciben una insignia pueden descargarla, compartir su perfil público o agregarla directamente a LinkedIn y otras plataformas compatibles.
                     </p>
                 </div>
 
@@ -94,7 +94,7 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                         <h3 class="font-display text-lg font-semibold">Verificación pública y revocación</h3>
                     </div>
                     <p class="text-sm text-ink-soft leading-relaxed">
-                        Cada acreditación responde en HTML para humanos y en JSON-LD para validadores automáticos, respaldada por la lista oficial de revocación del emisor.
+                        Cualquier persona o institución puede confirmar al instante que una insignia es auténtica y sigue vigente.
                     </p>
                 </div>
 
@@ -104,7 +104,7 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                         <h3 class="font-display text-lg font-semibold">Gestión multi-organización</h3>
                     </div>
                     <p class="text-sm text-ink-soft leading-relaxed">
-                        Cada comunidad administra sus propios líderes, clases de insignia, emisiones por correo y estadísticas de reclamación en un espacio independiente.
+                        Cada comunidad administra su propio equipo, diseña sus insignias, las envía por correo o mediante código QR y consulta sus estadísticas.
                     </p>
                 </div>
             </div>

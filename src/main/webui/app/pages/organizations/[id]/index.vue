@@ -18,7 +18,7 @@ watchEffect(() => {
             .then(_ => toast.error({ title: 'Error al cargar la organización' }))
 })
 
-const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
+const copyJson = () => copy(JSON.stringify(jsonDl.value), 'Datos técnicos copiados')
 </script>
 
 <template>
@@ -77,12 +77,12 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
             <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="card card-pad">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-display text-lg font-bold">Metadata</h2>
+                        <h2 class="font-display text-lg font-bold">Datos técnicos</h2>
                         <div class="flex gap-2">
-                            <button class="btn btn-outline btn-sm" @click="copyJson" aria-label="Copiar JSON-LD">
+                            <button class="btn btn-outline btn-sm" @click="copyJson" aria-label="Copiar datos técnicos">
                                 <Icon name="material-symbols:content-copy" class="text-lg" />
                             </button>
-                            <NuxtLink external :to="jsonDl.id" target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="Abrir JSON-LD">
+                            <NuxtLink external :to="jsonDl.id" target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="Abrir datos técnicos">
                                 <Icon name="material-symbols:open-in-new" class="text-lg" />
                             </NuxtLink>
                         </div>
@@ -98,7 +98,7 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
                                 <input type="text" class="input font-mono text-xs" readonly :value="jsonDl.type" />
                             </div>
                             <div class="field">
-                                <span class="field-label font-mono text-xs uppercase tracking-wider">ID canónico</span>
+                                <span class="field-label font-mono text-xs uppercase tracking-wider">Identificador</span>
                                 <input type="text" class="input font-mono text-xs" readonly :value="organizationId" />
                             </div>
                         </div>

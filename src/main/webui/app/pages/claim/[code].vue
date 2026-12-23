@@ -123,7 +123,7 @@ onMounted(loadPreview)
                     {{ redeemed.alreadyClaimed ? 'Ya tienes esta insignia' : 'Insignia agregada a tu cuenta' }}
                 </p>
                 <p class="text-sm text-ink-soft">
-                    Ahora puedes hacerla pública en tu perfil, compartirla en LinkedIn o descargar su imagen horneada.
+                    Ahora puedes mostrarla en tu perfil público, compartirla en LinkedIn o descargar su imagen.
                 </p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     <NuxtLink to="/profile" class="btn btn-primary">Ver en mi perfil</NuxtLink>

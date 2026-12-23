@@ -90,7 +90,7 @@ onMounted(() => {
         <div class="card card-pad flex flex-col gap-4">
             <div>
                 <h2 class="font-display text-lg font-semibold">Datos de cuenta</h2>
-                <p class="text-sm text-ink-soft">Este nombre aparecerá en tus certificados verificables y en tu perfil público.</p>
+                <p class="text-sm text-ink-soft">Este nombre aparecerá en tus insignias y en tu perfil público.</p>
             </div>
             <form @submit.prevent="onSaveName" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                 <div class="field flex-1">

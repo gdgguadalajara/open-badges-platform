@@ -141,7 +141,7 @@ const initials = computed(() => {
                     <div class="flex flex-col items-center md:items-start gap-3">
                         <AppLogo with-wordmark :size="32" />
                         <p class="text-sm text-ink-soft text-center md:text-left max-w-sm">
-                            Reconocimiento soberano, inmutable y conforme a estándares.
+                            Insignias digitales verificables para comunidades y eventos.
                         </p>
                     </div>
                     <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Legal">

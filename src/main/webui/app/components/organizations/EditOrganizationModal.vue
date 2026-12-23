@@ -70,7 +70,7 @@ const onSubmit = async () => {
     </button>
 
     <AppModal v-model="open" title="Editar organización" size="lg"
-        subtitle="Los cambios regeneran el perfil Open Badges 2.0 conservando el mismo identificador.">
+        subtitle="Los cambios se reflejarán automáticamente en el perfil público de tu organización.">
         <form @submit.prevent="onSubmit" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="field md:col-span-2">
                 <label class="field-label">Cambiar logotipo (opcional)</label>

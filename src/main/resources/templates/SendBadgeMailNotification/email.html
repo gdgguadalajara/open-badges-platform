@@ -54,10 +54,10 @@
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 24px auto;">
                 <tr>
                   <td style="background-color:#0E7490;border-radius:10px;">
-                    <a href="{#if assertion.account != null}{baseUrl}/badges{#else}{baseUrl}/login{/if}"
+                    <a href="{#if assertion.account != null}{baseUrl}/profile{#else}{baseUrl}/login{/if}"
                       target="_blank"
                       style="display:inline-block;padding:13px 28px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;">
-                      {#if assertion.account != null}Ver en mis credenciales{#else}Reclamar insignia{/if}
+                      {#if assertion.account != null}Ver mis insignias{#else}Reclamar insignia{/if}
                     </a>
                   </td>
                 </tr>
@@ -65,7 +65,7 @@
 
               {#if assertion.account == null}
               <p style="margin:0 auto;max-width:440px;font-size:13px;color:#40536B;background-color:#F8FAFC;border:1px solid #DCE4EC;border-radius:10px;padding:12px 16px;">
-                Inicia sesión con Google usando este correo electrónico (o vincúlalo desde tu perfil) para reclamar automáticamente esta credencial y controlar su visibilidad pública.
+                Inicia sesión con Google usando este correo electrónico (o vincúlalo desde Configuración) para reclamar automáticamente esta insignia y decidir si quieres mostrarla en tu perfil público.
               </p>
               {/if}
             </td>
@@ -78,7 +78,7 @@
                 ID: {assertion.id}
               </div>
               <div style="font-size:12px;color:#40536B;">
-                Credencial conforme al estándar Open Badges 2.0 (1EdTech)
+                Insignia digital verificable · Open Badges 2.0
               </div>
             </td>
           </tr>

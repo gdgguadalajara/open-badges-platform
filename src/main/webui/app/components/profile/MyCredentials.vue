@@ -75,11 +75,11 @@ defineExpose({ refresh })
     <section class="flex flex-col gap-5">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 class="font-display text-xl font-semibold">Mis credenciales</h2>
-                <p class="text-sm text-ink-soft">Controla qué insignias son públicas, compártelas o descárgalas horneadas.</p>
+                <h2 class="font-display text-xl font-semibold">Mis insignias</h2>
+                <p class="text-sm text-ink-soft">Elige qué insignias mostrar en tu perfil público, compártelas o descárgalas.</p>
             </div>
             <span v-if="paginatedAssertions?.meta?.totalRecords" class="font-mono text-xs text-ink-soft tabular">
-                {{ paginatedAssertions.meta.totalRecords }} {{ paginatedAssertions.meta.totalRecords === 1 ? 'credencial' : 'credenciales' }}
+                {{ paginatedAssertions.meta.totalRecords }} {{ paginatedAssertions.meta.totalRecords === 1 ? 'insignia' : 'insignias' }}
             </span>
         </div>
 
@@ -95,7 +95,7 @@ defineExpose({ refresh })
         <!-- Error -->
         <div v-else-if="status === 'error'" class="card">
             <div class="empty">
-                <p class="text-sm text-danger">No se pudieron cargar tus credenciales.</p>
+                <p class="text-sm text-danger">No se pudieron cargar tus insignias.</p>
                 <button type="button" class="btn btn-outline btn-sm" @click="refresh">Reintentar</button>
             </div>
         </div>
@@ -104,7 +104,7 @@ defineExpose({ refresh })
         <div v-else-if="!paginatedAssertions?.data?.length" class="card">
             <div class="empty">
                 <Icon name="material-symbols:workspace-premium" class="text-3xl text-ink-soft" />
-                <h3 class="font-display text-lg font-semibold text-ink">Aún no tienes credenciales</h3>
+                <h3 class="font-display text-lg font-semibold text-ink">Aún no tienes insignias</h3>
                 <p class="max-w-sm text-sm text-ink-soft">Cuando una organización te emita una insignia o reclames una por QR, aparecerá aquí.</p>
             </div>
         </div>
@@ -164,7 +164,7 @@ defineExpose({ refresh })
                             rel="noopener"
                             class="btn btn-navy btn-sm flex-1"
                             aria-label="Descargar insignia"
-                            title="Descargar imagen horneada"
+                            title="Descargar imagen de la insignia"
                         >
                             <Icon name="material-symbols:download" class="text-lg" />
                         </a>
@@ -178,8 +178,8 @@ defineExpose({ refresh })
         </template>
     </section>
 
-    <AppModal v-model="shareModalOpen" :title="shareDialog?.badgeClass?.name || 'Compartir credencial'"
-        subtitle="Comparte tu credencial, copia su enlace público o valídala en 1EdTech.">
+    <AppModal v-model="shareModalOpen" :title="shareDialog?.badgeClass?.name || 'Compartir insignia'"
+        subtitle="Comparte tu insignia, copia su enlace público o verifica su autenticidad.">
         <div v-if="shareDialog" class="grid gap-3">
             <a :href="generateShareOnLinkedinUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-navy btn-block">
                 <Icon name="material-symbols:work-outline" class="text-lg" />
@@ -195,7 +195,7 @@ defineExpose({ refresh })
             </button>
             <a href="https://openbadgesvalidator.imsglobal.org/" target="_blank" rel="noopener" class="btn btn-ghost btn-block">
                 <Icon name="material-symbols:verified" class="text-lg" />
-                Validar en 1EdTech (IMS Global)
+                Verificar autenticidad
             </a>
         </div>
     </AppModal>

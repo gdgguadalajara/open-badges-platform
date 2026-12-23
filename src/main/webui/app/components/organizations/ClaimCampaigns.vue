@@ -166,7 +166,7 @@ onMounted(loadCampaigns)
                             {{ c.currentClaims }}<span v-if="c.maxClaims" class="text-ink-soft"> / {{ c.maxClaims }}</span>
                         </td>
                         <td>
-                            <span v-if="c.rotatingTokenEnabled" class="badge badge-teal">QR rotativo</span>
+                            <span v-if="c.rotatingTokenEnabled" class="badge badge-teal">QR dinámico</span>
                             <span v-else class="badge badge-neutral">QR estático</span>
                         </td>
                         <td class="text-right">
@@ -197,7 +197,7 @@ onMounted(loadCampaigns)
     </div>
 
     <AppModal v-model="createOpen" title="Nueva campaña de reclamo por QR" size="lg"
-        subtitle="Configura la vigencia, cupo y protección anti-abuso para tu evento.">
+        subtitle="Configura las fechas, el límite de personas y la seguridad del código QR para tu evento.">
         <form @submit.prevent="createCampaign" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="field md:col-span-2">
                 <label class="field-label" for="qr-title">Título del evento / campaña *</label>
@@ -218,7 +218,7 @@ onMounted(loadCampaigns)
             <label class="md:col-span-2 flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4 cursor-pointer">
                 <input type="checkbox" v-model="form.rotatingTokenEnabled" class="mt-0.5 h-4 w-4 accent-[var(--teal)]" />
                 <span class="text-sm text-ink-soft">
-                    <strong class="block text-ink">QR dinámico rotativo (recomendado para auditorios)</strong>
+                    <strong class="block text-ink">QR dinámico (recomendado para eventos en vivo)</strong>
                     El código cambia cada 30 segundos en el Modo Evento para evitar que una foto compartida fuera del recinto siga permitiendo reclamos.
                 </span>
             </label>
