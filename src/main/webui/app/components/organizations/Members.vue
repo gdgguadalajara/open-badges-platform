@@ -13,6 +13,11 @@ const { data: paginatedMembers, status, refresh } = useLazyAsyncData(() => getAp
 
 const createDialogOpen = ref(false)
 const memberToDelete = ref(null)
+const deleteDialogOpen = computed({
+    get: () => Boolean(memberToDelete.value),
+    set: (v) => { if (!v) memberToDelete.value = null },
+})
+const roleLabel = (role) => ({ OWNER: 'Propietario', ADMIN: 'Administrador' }[role] || role)
 
 const prevPage = _ => setParam('page', params.value.page - 1)
 const nextPage = _ => setParam('page', params.value.page + 1)
@@ -109,51 +114,32 @@ const deleteMember = (member) => deleteApiMembershipsIssuersIssuerUuidAccountsAc
     </div>
 
     <!-- Create member dialog -->
-    <Teleport to="body">
-        <div v-if="createDialogOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="createDialogOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true" aria-labelledby="create-member-title">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 id="create-member-title" class="font-display text-lg font-bold">Nuevo miembro</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="createDialogOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="createNewMember" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="member-email">Email</label>
-                        <input id="member-email" type="email" name="email" class="input" required />
-                    </div>
-                    <div class="field">
-                        <label class="field-label" for="member-role">Rol</label>
-                        <select id="member-role" name="role" class="select" required>
-                            <option disabled selected>Selecciona un rol</option>
-                            <option :value="value" v-for="value in MemberRole" :key="value">{{ value }}</option>
-                        </select>
-                    </div>
-                    <button class="btn btn-primary btn-block mt-2">Crear miembro</button>
-                </form>
+    <AppModal v-model="createDialogOpen" title="Nuevo miembro"
+        subtitle="El usuario debe haber iniciado sesión con Google previamente.">
+        <form @submit.prevent="createNewMember" class="flex flex-col gap-5">
+            <div class="field">
+                <label class="field-label" for="member-email">Correo electrónico</label>
+                <input id="member-email" type="email" name="email" class="input" required />
             </div>
-        </div>
-    </Teleport>
+            <div class="field">
+                <label class="field-label" for="member-role">Rol</label>
+                <select id="member-role" name="role" class="select" required>
+                    <option value="" disabled selected>Selecciona un rol</option>
+                    <option :value="value" v-for="value in MemberRole" :key="value">{{ roleLabel(value) }}</option>
+                </select>
+            </div>
+            <button class="btn btn-primary btn-block mt-2">Agregar miembro</button>
+        </form>
+    </AppModal>
 
     <!-- Delete member dialog -->
-    <Teleport to="body">
-        <div v-if="memberToDelete" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="memberToDelete = null">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-display text-lg font-bold">Eliminar miembro</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="memberToDelete = null">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <p class="text-sm text-ink-soft">
-                    ¿Confirmas la eliminación de <strong class="text-ink">{{ memberToDelete?.account?.fullName }}</strong>?
-                </p>
-                <div class="mt-6 flex gap-3 justify-end">
-                    <button class="btn btn-ghost" @click="memberToDelete = null">Cancelar</button>
-                    <button class="btn btn-danger" @click="deleteMember(memberToDelete)">Eliminar miembro</button>
-                </div>
-            </div>
+    <AppModal v-model="deleteDialogOpen" title="Eliminar miembro">
+        <p class="text-sm text-ink-soft">
+            ¿Confirmas la eliminación de <strong class="text-ink">{{ memberToDelete?.account?.fullName }}</strong>?
+        </p>
+        <div class="mt-6 flex gap-3 justify-end">
+            <button type="button" class="btn btn-ghost" @click="memberToDelete = null">Cancelar</button>
+            <button type="button" class="btn btn-danger" @click="deleteMember(memberToDelete)">Eliminar miembro</button>
         </div>
-    </Teleport>
+    </AppModal>
 </template>

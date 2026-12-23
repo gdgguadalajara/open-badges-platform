@@ -49,22 +49,18 @@ const generateShareOnLinkedinUrl = (assertion) => {
 }
 
 const generateShareOnTwitterUrl = (assertion) => {
-    const text = encodeURIComponent(`¡Acabo de obtener la insignia "${assertion.badgeClass.name}" en ${assertion.badgeClass.issuer.name}!`)
+    const text = encodeURIComponent(`Acabo de recibir la insignia "${assertion.badgeClass.name}" de ${assertion.badgeClass.issuer.name}`)
     const url = encodeURIComponent(assertionPublicUrl(assertion))
-    const hashtags = "Java,Quarkus,OpenBadges"
+    const hashtags = "OpenBadges"
     return `https://twitter.com/intent/tweet?text=${text}&url=${url}&hashtags=${hashtags}`
 }
 
 const shareDialog = ref(null)
-const shareDialogEl = ref(null)
+const shareModalOpen = ref(false)
 
 const openShare = (assertion) => {
     shareDialog.value = assertion
-    shareDialogEl.value?.showModal()
-}
-
-const closeShare = () => {
-    shareDialogEl.value?.close()
+    shareModalOpen.value = true
 }
 
 const prevPage = _ => setParam('page', params.value.page - 1)
@@ -116,7 +112,7 @@ watch(params, _ => refresh())
                 <button @click="open(assertion)" class="block w-full" :aria-label="`Ver ${assertion.badgeClass.name}`">
                     <div class="relative">
                         <img :src="assertion.badgeClass.jsonPayload.image" :alt="assertion.badgeClass.name"
-                            class="aspect-square w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                            class="aspect-square w-full rounded-xl object-contain bg-surface-2 p-2"
                             :class="assertion.isRevoked ? 'opacity-60 grayscale' : ''" />
                         <span v-if="assertion.isRevoked"
                             class="absolute inset-0 flex items-center justify-center">
@@ -172,27 +168,21 @@ watch(params, _ => refresh())
     </div>
 
     <!-- Share dialog -->
-    <dialog ref="shareDialogEl" id="share-dialog" class="fixed inset-0 z-50 m-auto w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover backdrop:bg-black/50">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="font-display text-lg font-bold">{{ shareDialog?.badgeClass?.name }}</h3>
-            <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="closeShare">
-                <Icon name="material-symbols:close" class="text-xl" />
-            </button>
-        </div>
-        <p class="text-sm text-ink-soft mb-5">Comparte tu credencial o copia su enlace público de verificación.</p>
-        <div class="grid gap-3">
-            <a v-if="shareDialog" :href="generateShareOnLinkedinUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-navy btn-block">
-                <Icon name="material-symbols:linkedin" class="text-lg" />
-                Compartir en LinkedIn
+    <AppModal v-model="shareModalOpen" :title="shareDialog?.badgeClass?.name || 'Compartir credencial'"
+        subtitle="Comparte tu credencial o copia su enlace público de verificación.">
+        <div v-if="shareDialog" class="grid gap-3">
+            <a :href="generateShareOnLinkedinUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-navy btn-block">
+                <Icon name="material-symbols:work-outline" class="text-lg" />
+                Agregar a LinkedIn
             </a>
-            <a v-if="shareDialog" :href="generateShareOnTwitterUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-outline btn-block">
-                <Icon name="material-symbols:alternate-email" class="text-lg" />
+            <a :href="generateShareOnTwitterUrl(shareDialog)" target="_blank" rel="noopener" class="btn btn-outline btn-block">
+                <Icon name="material-symbols:share" class="text-lg" />
                 Compartir en X / Twitter
             </a>
-            <button v-if="shareDialog" @click="copy(assertionPublicUrl(shareDialog), 'Enlace público copiado')" class="btn btn-primary btn-block">
+            <button type="button" @click="copy(assertionPublicUrl(shareDialog), 'Enlace público copiado')" class="btn btn-primary btn-block">
                 <Icon name="material-symbols:link" class="text-lg" />
                 Copiar enlace público
             </button>
         </div>
-    </dialog>
+    </AppModal>
 </template>

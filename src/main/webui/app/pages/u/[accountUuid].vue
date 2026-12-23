@@ -117,7 +117,7 @@ useSeoMeta({
                 <a v-for="assertion in assertions.data" :key="assertion.id" :href="assertion.url" target="_blank"
                     rel="noopener" class="card card-hover p-4 group block">
                     <img :src="assertion.badgeClassImageUrl" :alt="assertion.badgeClassName"
-                        class="aspect-square w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                        class="aspect-square w-full rounded-xl object-contain bg-surface-2 p-2" />
                     <div class="mt-4 flex flex-col gap-1">
                         <h3 class="font-display text-sm font-bold leading-snug line-clamp-2">{{ assertion.badgeClassName }}</h3>
                         <p class="text-xs text-ink-soft line-clamp-1">{{ assertion.issuerName }}</p>

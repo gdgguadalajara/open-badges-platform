@@ -56,35 +56,23 @@ const submitUnrevoke = () => {
         </template>
     </button>
 
-    <Teleport to="body">
-        <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="open = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-display text-lg font-bold">Revocar credencial</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="open = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <p class="text-sm text-ink-soft mb-4">
-                    Esta acción marcará la credencial como revocada y el estado será visible públicamente.
-                </p>
-                <form @submit.prevent="submitRevoke" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="revoke-reason">Motivo *</label>
-                        <textarea id="revoke-reason" v-model="reason" class="textarea" rows="3" placeholder="Describe el motivo de la revocación" required></textarea>
-                    </div>
-                    <div class="flex justify-end gap-3">
-                        <button type="button" class="btn btn-ghost" @click="open = false">Cancelar</button>
-                        <button class="btn btn-danger" :disabled="loading">
-                            <span v-if="loading" class="spinner"></span>
-                            <template v-else>
-                                <Icon name="material-symbols:block" class="text-lg" />
-                                Revocar
-                            </template>
-                        </button>
-                    </div>
-                </form>
+    <AppModal v-model="open" title="Revocar credencial"
+        subtitle="Esta acción marcará la credencial como revocada y el estado será visible públicamente.">
+        <form @submit.prevent="submitRevoke" class="flex flex-col gap-5">
+            <div class="field">
+                <label class="field-label" for="revoke-reason">Motivo *</label>
+                <textarea id="revoke-reason" v-model="reason" class="textarea" rows="3" placeholder="Describe el motivo de la revocación" required></textarea>
             </div>
-        </div>
-    </Teleport>
+            <div class="flex justify-end gap-3">
+                <button type="button" class="btn btn-ghost" @click="open = false">Cancelar</button>
+                <button class="btn btn-danger" :disabled="loading">
+                    <span v-if="loading" class="spinner"></span>
+                    <template v-else>
+                        <Icon name="material-symbols:block" class="text-lg" />
+                        Revocar
+                    </template>
+                </button>
+            </div>
+        </form>
+    </AppModal>
 </template>

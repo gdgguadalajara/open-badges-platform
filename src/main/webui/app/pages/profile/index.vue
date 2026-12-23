@@ -109,65 +109,37 @@ onMounted(() => {
     </div>
 
     <!-- Edit name dialog -->
-    <Teleport to="body">
-        <div v-if="editNameOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="editNameOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Actualizar nombre</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="editNameOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onEditNameSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="name">Nombre completo</label>
-                        <input id="name" type="text" name="name" class="input" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Actualizar</button>
-                </form>
+    <AppModal v-model="editNameOpen" title="Actualizar nombre">
+        <form @submit.prevent="onEditNameSubmit" class="flex flex-col gap-5">
+            <div class="field">
+                <label class="field-label" for="name">Nombre completo</label>
+                <input id="name" type="text" name="name" class="input" :value="me?.account?.fullName || ''" required />
             </div>
-        </div>
-    </Teleport>
+            <button class="btn btn-primary btn-block">Actualizar</button>
+        </form>
+    </AppModal>
 
     <!-- Link email dialog -->
-    <Teleport to="body">
-        <div v-if="linkEmailOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="linkEmailOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Vincular nuevo email</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="linkEmailOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onLinkEmailSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="new-email">Email</label>
-                        <input id="new-email" type="email" name="email" class="input" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Vincular</button>
-                </form>
+    <AppModal v-model="linkEmailOpen" title="Vincular nuevo correo"
+        subtitle="Te enviaremos un código de verificación válido por 15 minutos.">
+        <form @submit.prevent="onLinkEmailSubmit" class="flex flex-col gap-5">
+            <div class="field">
+                <label class="field-label" for="new-email">Correo electrónico</label>
+                <input id="new-email" type="email" name="email" class="input" required />
             </div>
-        </div>
-    </Teleport>
+            <button class="btn btn-primary btn-block">Enviar verificación</button>
+        </form>
+    </AppModal>
 
     <!-- Confirm email dialog -->
-    <Teleport to="body">
-        <div v-if="confirmEmailOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="confirmEmailOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Código de confirmación</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="confirmEmailOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onConfirmLinkEmailSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="code">Código</label>
-                        <input id="code" type="text" name="code" class="input font-mono" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Confirmar</button>
-                </form>
+    <AppModal v-model="confirmEmailOpen" title="Código de confirmación"
+        subtitle="Pega el código que recibiste en tu correo electrónico.">
+        <form @submit.prevent="onConfirmLinkEmailSubmit" class="flex flex-col gap-5">
+            <div class="field">
+                <label class="field-label" for="code">Código</label>
+                <input id="code" type="text" name="code" class="input font-mono" required />
             </div>
-        </div>
-    </Teleport>
+            <button class="btn btn-primary btn-block">Confirmar</button>
+        </form>
+    </AppModal>
 </template>

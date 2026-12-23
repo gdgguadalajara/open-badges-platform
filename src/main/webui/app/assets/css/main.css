@@ -110,6 +110,10 @@
     html {
         scroll-behavior: smooth;
     }
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
     body {
         background-color: var(--surface);
         color: var(--ink);
@@ -132,12 +136,6 @@
     .font-display {
         font-family: var(--font-display);
         letter-spacing: -0.02em;
-    }
-    .text-gradient {
-        background-image: linear-gradient(100deg, var(--teal) 0%, var(--navy-800) 70%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
     }
     .text-balance {
         text-wrap: balance;
@@ -164,7 +162,7 @@
         font-size: 0.875rem;
         line-height: 1.25rem;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
         border: 1px solid transparent;
         white-space: nowrap;
         user-select: none;
@@ -257,10 +255,9 @@
         box-shadow: var(--shadow-card);
     }
     .card-hover {
-        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .card-hover:hover {
-        transform: translateY(-3px);
         box-shadow: var(--shadow-card-hover);
         border-color: var(--line-strong);
     }
@@ -366,12 +363,10 @@
     }
     .table thead th {
         text-align: left;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        font-size: 0.8125rem;
         color: var(--ink-soft);
         font-weight: 600;
-        padding: 0.875rem 1rem;
+        padding: 0.75rem 1rem;
         border-bottom: 1px solid var(--line);
         background-color: var(--surface-2);
     }
