@@ -27,6 +27,33 @@ public class Account extends PanacheEntityBase {
     @Column(name = "full_name", nullable = false)
     public String fullName;
 
+    @Column(name = "company", length = 120)
+    public String company;
+
+    @Column(name = "job_title", length = 120)
+    public String jobTitle;
+
+    @Column(name = "website_url", length = 255)
+    public String websiteUrl;
+
+    @Column(name = "github_url", length = 255)
+    public String githubUrl;
+
+    @Column(name = "gitlab_url", length = 255)
+    public String gitlabUrl;
+
+    @Column(name = "linkedin_url", length = 255)
+    public String linkedinUrl;
+
+    @Column(name = "stackoverflow_url", length = 255)
+    public String stackoverflowUrl;
+
+    @Column(name = "x_url", length = 255)
+    public String xUrl;
+
+    @Column(name = "avatar_image_id")
+    public UUID avatarImageId;
+
     @Column(name = "is_super_admin", nullable = false)
     public Boolean isSuperAdmin = false;
 

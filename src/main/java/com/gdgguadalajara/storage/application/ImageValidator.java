@@ -65,11 +65,17 @@ public class ImageValidator {
         }
 
         if (looksLikeSvg(bytes)) {
+            if (usage == ImageUsage.AVATAR)
+                throw DomainException.badRequest("La foto de perfil debe estar en formato PNG o JPG");
             validateSvg(bytes, usage);
             return "image/svg+xml";
         }
 
-        var supported = usage == ImageUsage.BADGE ? "PNG o SVG" : "PNG, JPG o SVG";
+        var supported = switch (usage) {
+            case BADGE -> "PNG o SVG";
+            case AVATAR -> "PNG o JPG";
+            case ORGANIZATION_LOGO -> "PNG, JPG o SVG";
+        };
         throw DomainException.badRequest("Formato de archivo no soportado. Usa una imagen " + supported);
     }
 
@@ -215,6 +221,18 @@ public class ImageValidator {
                         "La imagen excede el tamaño máximo permitido (" + BADGE_MAX_PX + "×" + BADGE_MAX_PX + " px)");
             if (width != height)
                 throw DomainException.badRequest("La imagen de la insignia debe ser cuadrada (1:1)");
+            return;
+        }
+
+        if (usage == ImageUsage.AVATAR) {
+            if (width < LOGO_MIN_PX || height < LOGO_MIN_PX)
+                throw DomainException.badRequest(
+                        "La resolución de la foto de perfil es muy baja (mínimo " + LOGO_MIN_PX + "×" + LOGO_MIN_PX + " px)");
+            if (width > LOGO_MAX_PX || height > LOGO_MAX_PX)
+                throw DomainException.badRequest(
+                        "La foto de perfil excede el tamaño máximo permitido (" + LOGO_MAX_PX + "×" + LOGO_MAX_PX + " px)");
+            if (width != height)
+                throw DomainException.badRequest("La foto de perfil debe ser cuadrada (proporción 1:1)");
             return;
         }
 
