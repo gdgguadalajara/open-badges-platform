@@ -12,16 +12,13 @@ import org.hibernate.Hibernate;
 import com.gdgguadalajara.account.model.Account;
 import com.gdgguadalajara.account.model.LinkedEmail;
 import com.gdgguadalajara.assertion.model.Assertion;
+import com.gdgguadalajara.common.utils.EmailValidator;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import java.util.regex.Pattern;
 
 @ApplicationScoped
 public class ClaimAssertions {
-
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
-            Pattern.CASE_INSENSITIVE);
 
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
     public String domain;
@@ -38,8 +35,8 @@ public class ClaimAssertions {
             validEmails.add(linked.email);
 
         List<String> emailHashes = validEmails.stream()
-                .map(email -> email != null ? email.trim().toLowerCase() : "")
-                .filter(email -> !email.isEmpty() && EMAIL_PATTERN.matcher(email).matches())
+                .map(EmailValidator::normalize)
+                .filter(EmailValidator::isValid)
                 .map(DigestUtils::sha256Hex)
                 .collect(Collectors.toList());
 

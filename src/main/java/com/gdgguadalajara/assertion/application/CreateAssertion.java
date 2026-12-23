@@ -1,10 +1,9 @@
 package com.gdgguadalajara.assertion.application;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -17,6 +16,7 @@ import com.gdgguadalajara.assertion.model.dto.AssertionJsonLd;
 import com.gdgguadalajara.assertion.model.dto.EmitBadgeRequest;
 import com.gdgguadalajara.badgeclass.model.BadgeClass;
 import com.gdgguadalajara.common.model.DomainException;
+import com.gdgguadalajara.common.utils.EmailValidator;
 import com.gdgguadalajara.mail.application.SendBadgeMailNotification;
 import com.gdgguadalajara.mail.model.dto.SendBadgeMailNotificationRequest;
 
@@ -39,9 +39,6 @@ public class CreateAssertion {
         public static native TemplateInstance htmlPayload(String baseUrl, Assertion assertion);
     }
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
-            Pattern.CASE_INSENSITIVE);
-
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
     public String domain;
 
@@ -51,10 +48,28 @@ public class CreateAssertion {
         if (badgeClass == null || !badgeClass.issuer.id.equals(issuerUuid))
             throw DomainException.notFound("Badge no encontrada");
 
-        List<String> validEmails = request.emails().stream()
-                .map(email -> email != null ? email.trim().toLowerCase() : "")
-                .filter(email -> !email.isEmpty() && EMAIL_PATTERN.matcher(email).matches())
-                .collect(Collectors.toList());
+        var validEmails = new LinkedHashSet<String>();
+        var invalidEmails = new ArrayList<String>();
+
+        for (String raw : request.emails()) {
+            var email = EmailValidator.normalize(raw);
+            if (email.isEmpty())
+                continue;
+            if (!EmailValidator.isValid(email)) {
+                invalidEmails.add(raw.trim());
+                continue;
+            }
+            validEmails.add(email);
+        }
+
+        if (!invalidEmails.isEmpty()) {
+            var preview = invalidEmails.stream().limit(5).toList();
+            var suffix = invalidEmails.size() > 5 ? " (y " + (invalidEmails.size() - 5) + " más)" : "";
+            throw DomainException.badRequest("Correos electrónicos inválidos: " + String.join(", ", preview) + suffix);
+        }
+
+        if (validEmails.isEmpty())
+            throw DomainException.badRequest("Debe proporcionar al menos un correo electrónico válido");
 
         for (String email : validEmails) {
             var emailsha256 = DigestUtils.sha256Hex(email);
