@@ -126,8 +126,7 @@ onMounted(loadPreview)
                     Ahora puedes hacerla pública en tu perfil, compartirla en LinkedIn o descargar su imagen horneada.
                 </p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
-                    <NuxtLink to="/badges" class="btn btn-primary">Ver mis credenciales</NuxtLink>
-                    <NuxtLink to="/profile" class="btn btn-outline">Mi perfil</NuxtLink>
+                    <NuxtLink to="/profile" class="btn btn-primary">Ver en mi perfil</NuxtLink>
                 </div>
             </div>
 

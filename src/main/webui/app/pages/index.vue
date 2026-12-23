@@ -28,8 +28,8 @@ const formattedJson = computed(() => JSON.stringify(json, null, 2))
                     <NuxtLink v-if="!me" to="/login" class="btn btn-primary btn-lg">
                         Iniciar sesión
                     </NuxtLink>
-                    <NuxtLink v-else to="/badges" class="btn btn-primary btn-lg">
-                        Mis credenciales
+                    <NuxtLink v-else to="/profile" class="btn btn-primary btn-lg">
+                        Ir a mi perfil
                     </NuxtLink>
                     <a href="#features" class="btn btn-outline btn-lg">
                         Cómo funciona

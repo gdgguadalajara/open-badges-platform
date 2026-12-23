@@ -20,7 +20,7 @@ const onCreateAccountSubmit = async (e) => {
         if (status < 200 || status >= 300)
             throw data
         await fetchMe(true)
-        let target = '/badges'
+        let target = '/profile'
         try {
             const stored = sessionStorage.getItem('obp-return-to') || ''
             if (stored.startsWith('/') && !stored.startsWith('//')) {

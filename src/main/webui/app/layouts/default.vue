@@ -9,7 +9,7 @@ onBeforeUnmount(() => { mobileOpen.value = false })
 const navLinks = computed(() => {
     const links = []
     if (me.value) {
-        links.push({ to: '/badges', label: 'Mis credenciales', icon: 'material-symbols:workspace-premium' })
+        links.push({ to: '/profile', label: 'Mi perfil', icon: 'material-symbols:person' })
         if (me.value.memberships?.length > 0)
             links.push({ to: '/hubs', label: 'Mis organizaciones', icon: 'material-symbols:hub' })
         if (me.value.account?.isSuperAdmin)
@@ -90,11 +90,7 @@ const initials = computed(() => {
                             </div>
                             <NuxtLink to="/profile" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
                                 <Icon name="material-symbols:person" class="text-lg" />
-                                Perfil
-                            </NuxtLink>
-                            <NuxtLink to="/badges" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
-                                <Icon name="material-symbols:workspace-premium" class="text-lg" />
-                                Mis credenciales
+                                Mi perfil y credenciales
                             </NuxtLink>
                             <NuxtLink to="/logout?r=/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
                                 <Icon name="material-symbols:logout" class="text-lg" />
@@ -112,11 +108,6 @@ const initials = computed(() => {
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
                         <Icon :name="link.icon" class="text-xl" />
                         {{ link.label }}
-                    </NuxtLink>
-                    <NuxtLink v-if="me" to="/profile" @click="mobileOpen = false"
-                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
-                        <Icon name="material-symbols:person" class="text-xl" />
-                        Perfil
                     </NuxtLink>
                     <NuxtLink v-if="me" to="/logout?r=/" @click="mobileOpen = false"
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
