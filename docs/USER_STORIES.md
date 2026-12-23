@@ -25,7 +25,7 @@
 | `HU-03` | [Alta de organización emisora](user-stories/HU-03-alta-organizacion-emisora.md) | 2. Plataforma y Organizaciones | SuperAdmin | ✅ Implementado |
 | `HU-04` | [Asignación y gestión de líderes y administradores](user-stories/HU-04-gestion-miembros-organizacion.md) | 2. Plataforma y Organizaciones | SuperAdmin / Org Owner | ✅ Implementado |
 | `HU-05` | [Creación de clases de insignia (`BadgeClass`)](user-stories/HU-05-creacion-clases-insignia.md) | 3. Creación y Emisión | Org Owner / Org Admin | ✅ Implementado |
-| `HU-06` | [Emisión de insignias por correo electrónico](user-stories/HU-06-emision-insignias-correo.md) | 3. Creación y Emisión | Org Owner | ✅ Implementado |
+| `HU-06` | [Emisión de insignias por correo electrónico y CSV](user-stories/HU-06-emision-insignias-correo.md) | 3. Creación y Emisión | Org Owner / Org Admin | ✅ Implementado |
 | `HU-07` | [Gestión de mis insignias y perfil público](user-stories/HU-07-gestion-insignias-y-perfil-publico.md) | 4. Billetera y Verificación | Destinatario / Verificador | ✅ Implementado |
 | `HU-08` | [Descarga de imagen horneada y verificación Open Badges 2.0](user-stories/HU-08-imagen-horneada-y-verificacion-ob2.md) | 4. Billetera y Verificación | Destinatario / Verificador | ✅ Implementado |
 
@@ -35,14 +35,17 @@
 
 | ID | Historia de Usuario | Épica | Prioridad | Estado |
 | --- | --- | --- | --- | --- |
-| `HU-09` | [Revocar una credencial individual con motivo y trazabilidad](user-stories/HU-09-revocar-credencial-individual.md) | 6. Revocación y Auditoría | Alta | 🟡 En progreso (base en código) |
-| `HU-10` | [Revocación masiva y rehabilitación controlada (`Unrevoke`)](user-stories/HU-10-revocacion-masiva-y-rehabilitacion.md) | 6. Revocación y Auditoría | Media | 🟡 En progreso (base en código) |
-| `HU-11` | [Registro y seguimiento del estado de envío de correos](user-stories/HU-11-seguimiento-estado-correos.md) | 7. Estado y Reenvío de Correos | Alta | ⬜ Por hacer |
-| `HU-12` | [Reenvío individual y masivo de correos](user-stories/HU-12-reenvio-correos.md) | 7. Estado y Reenvío de Correos | Alta | ⬜ Por hacer |
-| `HU-13` | [Crear y configurar una campaña de reclamo por Código QR](user-stories/HU-13-crear-campana-qr.md) | 8. Reclamo QR (Eventos Masivos) | Alta | ⬜ Por hacer |
-| `HU-14` | [Modo proyección en pantalla completa ("Modo Evento")](user-stories/HU-14-modo-evento-proyeccion-qr.md) | 8. Reclamo QR (Eventos Masivos) | Media | ⬜ Por hacer |
-| `HU-15` | [Escanear Código QR y reclamar insignia en 1 clic](user-stories/HU-15-escanear-qr-y-reclamar-insignia.md) | 8. Reclamo QR (Eventos Masivos) | Alta | ⬜ Por hacer |
-| `HU-16` | [Actualizar información y logotipo de la organización](user-stories/HU-16-actualizar-organizacion.md) | 9. Autogestión de Organizaciones | Alta | ⬜ Por hacer |
+| `HU-09` | [Revocar una credencial individual con motivo y trazabilidad](user-stories/HU-09-revocar-credencial-individual.md) | 6. Revocación y Auditoría | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-10` | [Revocación masiva y rehabilitación controlada (`Unrevoke`)](user-stories/HU-10-revocacion-masiva-y-rehabilitacion.md) | 6. Revocación y Auditoría | Media | ✅ Implementado (rama `modernization`) |
+| `HU-11` | [Registro y seguimiento del estado de envío de correos](user-stories/HU-11-seguimiento-estado-correos.md) | 7. Estado y Reenvío de Correos | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-12` | [Reenvío individual y masivo de correos](user-stories/HU-12-reenvio-correos.md) | 7. Estado y Reenvío de Correos | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-13` | [Crear y configurar una campaña de reclamo por Código QR](user-stories/HU-13-crear-campana-qr.md) | 8. Reclamo QR (Eventos Masivos) | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-14` | [Modo proyección en pantalla completa ("Modo Evento")](user-stories/HU-14-modo-evento-proyeccion-qr.md) | 8. Reclamo QR (Eventos Masivos) | Media | ✅ Implementado (rama `modernization`) |
+| `HU-15` | [Escanear Código QR y reclamar insignia en 1 clic](user-stories/HU-15-escanear-qr-y-reclamar-insignia.md) | 8. Reclamo QR (Eventos Masivos) | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-16` | [Actualizar información y logotipo de la organización](user-stories/HU-16-actualizar-organizacion.md) | 9. Autogestión de Organizaciones | Alta | ✅ Implementado (rama `modernization`) |
+| `HU-17` | [Invitaciones pendientes a miembros de organización](user-stories/HU-17-invitaciones-pendientes-miembros.md) | 2. Plataforma y Organizaciones | Media | ⬜ Por hacer |
+| `HU-18` | [Portal público de verificación Drag & Drop (`/verify`)](user-stories/HU-18-portal-verificacion-publica.md) | 4. Billetera y Verificación | Media | ⬜ Por hacer |
+| `HU-19` | [Búsqueda real de destinatarios y optimización con `pg_trgm`](user-stories/HU-19-busqueda-destinatarios-y-analiticas.md) | 3. Creación y Emisión | Alta | ✅ Implementado (rama `modernization`) |
 
 ---
 
