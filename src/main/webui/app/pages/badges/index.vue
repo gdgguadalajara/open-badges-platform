@@ -183,6 +183,10 @@ watch(params, _ => refresh())
                 <Icon name="material-symbols:link" class="text-lg" />
                 Copiar enlace público
             </button>
+            <a href="https://openbadgesvalidator.imsglobal.org/" target="_blank" rel="noopener" class="btn btn-ghost btn-block">
+                <Icon name="material-symbols:verified" class="text-lg" />
+                Validar en 1EdTech (IMS Global)
+            </a>
         </div>
     </AppModal>
 </template>
