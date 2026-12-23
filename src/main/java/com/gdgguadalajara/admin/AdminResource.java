@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.jboss.logging.Logger;
 
 import com.gdgguadalajara.account.model.Account;
+import com.gdgguadalajara.assertion.application.ClaimAssertions;
 import com.gdgguadalajara.assertion.model.Assertion;
 import com.gdgguadalajara.authentication.application.GetCurrentSession;
 import com.gdgguadalajara.badgeclass.model.BadgeClass;
@@ -35,6 +36,7 @@ public class AdminResource {
 
     private final GetCurrentSession getCurrentSession;
     private final BakeImage bakeImage;
+    private final ClaimAssertions claimAssertions;
 
     @GET
     @Path("/issuers/{uuid}")
@@ -59,6 +61,7 @@ public class AdminResource {
     @Authenticated
     public PaginatedResponse<Assertion> readAssertions(@BeanParam @Valid PaginationRequestParams request) {
         var account = getCurrentSession.run();
+        claimAssertions.run(account);
         return PageBuilder.of(Assertion.find("account", account), request);
     }
 

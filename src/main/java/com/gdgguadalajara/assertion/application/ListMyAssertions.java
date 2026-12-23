@@ -21,12 +21,14 @@ import lombok.RequiredArgsConstructor;
 public class ListMyAssertions {
 
     private final GetCurrentSession getCurrentSession;
+    private final ClaimAssertions claimAssertions;
 
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
     public String domain;
 
     public PaginatedResponse<MyAssertionResponse> run(PaginationRequestParams params, Boolean isPublic) {
         var account = getCurrentSession.run();
+        claimAssertions.run(account);
         PanacheQuery<Assertion> query;
         if (isPublic == null)
             query = Assertion.find("account = ?1", Sort.descending("issuedOn"), account);

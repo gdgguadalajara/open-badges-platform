@@ -6,6 +6,7 @@ import com.gdgguadalajara.account.application.RegisterAccount;
 import com.gdgguadalajara.account.model.Account;
 import com.gdgguadalajara.account.model.LinkedEmail;
 import com.gdgguadalajara.account.model.dto.RegisterAccountRequest;
+import com.gdgguadalajara.assertion.application.ClaimAssertions;
 import com.gdgguadalajara.authentication.application.GetCurrentSession;
 import com.gdgguadalajara.authentication.model.dto.MeResponse;
 import com.gdgguadalajara.common.model.DomainException;
@@ -30,6 +31,7 @@ public class AuthenticationResource {
     private final OidcSession oidcSession;
     private final GetCurrentSession getCurrentSession;
     private final RegisterAccount registerAccount;
+    private final ClaimAssertions claimAssertions;
 
     @GET
     @Path("/me")
@@ -52,7 +54,8 @@ public class AuthenticationResource {
     @Path("/login")
     public Response login() {
         try {
-            getCurrentSession.run();
+            var account = getCurrentSession.run();
+            claimAssertions.run(account);
             return Response.seeOther(URI.create("/profile")).build();
         } catch (Exception e) {
             return Response.seeOther(URI.create("/register")).build();
