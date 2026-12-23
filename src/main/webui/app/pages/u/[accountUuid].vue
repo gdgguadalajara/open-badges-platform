@@ -24,6 +24,13 @@ const initials = computed(() => {
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
 
+const roleLine = computed(() => {
+    const title = profile.value?.jobTitle
+    const company = profile.value?.company
+    if (title && company) return `${title} en ${company}`
+    return title || company || ''
+})
+
 const profileUrl = computed(() => `${window.location.origin}/u/${accountUuid}`)
 
 const formatDate = (iso) => dayjs(iso).format('DD MMM YYYY')
@@ -39,7 +46,7 @@ useSeoMeta({
     ogDescription: () => (profile.value
         ? `${profile.value.totalPublic} insignias verificables en Open Badges Platform`
         : 'Insignias digitales verificables'),
-    ogImage: () => assertions.value?.data?.[0]?.badgeClassImageUrl || `${window.location.origin}/brand/logo.svg`,
+    ogImage: () => profile.value?.avatarUrl || assertions.value?.data?.[0]?.badgeClassImageUrl || `${window.location.origin}/brand/logo.svg`,
     ogType: 'profile',
 })
 </script>
@@ -59,7 +66,7 @@ useSeoMeta({
         <!-- Loading -->
         <div v-else-if="loading" class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
             <div class="card p-5 flex flex-col gap-4">
-                <div class="skeleton h-16 w-16 rounded-2xl"></div>
+                <div class="skeleton h-20 w-20 rounded-2xl"></div>
                 <div class="skeleton h-6 w-3/4"></div>
                 <div class="skeleton h-4 w-1/2"></div>
             </div>
@@ -76,21 +83,30 @@ useSeoMeta({
         <div v-else-if="profile" class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
             <!-- Left identity sidebar -->
             <aside class="card p-5 flex flex-col gap-5 lg:sticky lg:top-24">
-                <div class="flex items-start justify-between gap-3">
-                    <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-xl font-semibold text-white shrink-0">
-                        {{ initials || '?' }}
-                    </span>
-                    <span class="badge badge-teal">Perfil público</span>
-                </div>
+                <img v-if="profile.avatarUrl" :src="profile.avatarUrl" :alt="profile.fullName"
+                    class="h-20 w-20 rounded-2xl object-cover border border-line-strong shrink-0" />
+                <span v-else class="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-2xl font-semibold text-white shrink-0">
+                    {{ initials || '?' }}
+                </span>
 
                 <div class="flex flex-col gap-1 min-w-0">
                     <h1 class="font-display text-2xl font-semibold tracking-tight leading-snug text-ink break-words">
                         {{ profile.fullName }}
                     </h1>
+                    <p v-if="roleLine" class="text-sm text-ink break-words">{{ roleLine }}</p>
                     <p class="text-sm text-ink-soft tabular">
                         {{ profile.totalPublic }} {{ profile.totalPublic == 1 ? 'insignia verificable' : 'insignias verificables' }}
                     </p>
                 </div>
+
+                <ProfileProfileLinks
+                    :website-url="profile.websiteUrl"
+                    :github-url="profile.githubUrl"
+                    :gitlab-url="profile.gitlabUrl"
+                    :linkedin-url="profile.linkedinUrl"
+                    :stackoverflow-url="profile.stackoverflowUrl"
+                    :x-url="profile.xUrl"
+                />
 
                 <div class="border-t border-line pt-4">
                     <button type="button" class="btn btn-outline btn-sm btn-block" @click="copyProfileUrl">

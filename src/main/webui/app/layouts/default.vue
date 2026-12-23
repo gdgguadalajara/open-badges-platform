@@ -22,6 +22,10 @@ const initials = computed(() => {
     const name = me.value?.account?.fullName || ''
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
+
+const avatarUrl = computed(() =>
+    me.value?.account?.avatarImageId ? `/api/storage/images/${me.value.account.avatarImageId}` : null
+)
 </script>
 
 <template>
@@ -77,7 +81,9 @@ const initials = computed(() => {
                     </template>
                     <div v-else class="relative group">
                         <button class="btn btn-ghost !p-1.5 rounded-full" aria-haspopup="menu" aria-label="Menú de usuario">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0e7490] to-[#0b1b33] text-sm font-bold text-white">
+                            <img v-if="avatarUrl" :src="avatarUrl" :alt="me?.account?.fullName || 'Avatar'"
+                                class="h-9 w-9 rounded-full object-cover border border-line-strong" />
+                            <span v-else class="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1b33] text-sm font-semibold text-white">
                                 {{ initials || '?' }}
                             </span>
                         </button>

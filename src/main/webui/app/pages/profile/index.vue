@@ -9,6 +9,17 @@ const initials = computed(() => {
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
 
+const avatarUrl = computed(() =>
+    me.value?.account?.avatarImageId ? `/api/storage/images/${me.value.account.avatarImageId}` : null
+)
+
+const roleLine = computed(() => {
+    const title = me.value?.account?.jobTitle
+    const company = me.value?.account?.company
+    if (title && company) return `${title} en ${company}`
+    return title || company || ''
+})
+
 const linkedCount = computed(() => me.value?.linkedEmails?.length || 0)
 const orgCount = computed(() => me.value?.memberships?.length || 0)
 
@@ -22,19 +33,28 @@ onMounted(() => {
     <div class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Left profile sidebar -->
         <aside class="card p-5 flex flex-col gap-5 lg:sticky lg:top-24">
-            <div class="flex items-start justify-between gap-3">
-                <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-xl font-semibold text-white shrink-0">
-                    {{ initials || '?' }}
-                </span>
-                <span class="badge badge-teal">Perfil público</span>
-            </div>
+            <img v-if="avatarUrl" :src="avatarUrl" :alt="me?.account?.fullName || 'Foto de perfil'"
+                class="h-20 w-20 rounded-2xl object-cover border border-line-strong shrink-0" />
+            <span v-else class="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-2xl font-semibold text-white shrink-0">
+                {{ initials || '?' }}
+            </span>
 
             <div class="flex flex-col gap-1 min-w-0">
                 <h1 class="font-display text-2xl font-semibold tracking-tight leading-snug text-ink break-words">
                     {{ me?.account?.fullName }}
                 </h1>
+                <p v-if="roleLine" class="text-sm text-ink break-words">{{ roleLine }}</p>
                 <p class="text-sm text-ink-soft break-all">{{ me?.account?.email }}</p>
             </div>
+
+            <ProfileProfileLinks
+                :website-url="me?.account?.websiteUrl"
+                :github-url="me?.account?.githubUrl"
+                :gitlab-url="me?.account?.gitlabUrl"
+                :linkedin-url="me?.account?.linkedinUrl"
+                :stackoverflow-url="me?.account?.stackoverflowUrl"
+                :x-url="me?.account?.xUrl"
+            />
 
             <div v-if="linkedCount > 0 || orgCount > 0" class="border-t border-line pt-4 flex flex-col gap-2.5 text-sm">
                 <NuxtLink v-if="linkedCount > 0" to="/settings"
@@ -51,8 +71,8 @@ onMounted(() => {
 
             <div class="border-t border-line pt-4 flex items-center justify-between gap-2">
                 <NuxtLink to="/settings" class="btn btn-outline btn-sm">
-                    <Icon name="material-symbols:settings" class="text-[18px]" />
-                    Configuración
+                    <Icon name="material-symbols:edit" class="text-[18px]" />
+                    Editar perfil
                 </NuxtLink>
                 <div class="flex items-center gap-1.5">
                     <NuxtLink v-if="me?.account?.id" :to="`/u/${me.account.id}`" target="_blank"
@@ -65,7 +85,7 @@ onMounted(() => {
                         class="btn btn-outline btn-icon btn-sm"
                         aria-label="Copiar enlace de perfil público"
                         title="Copiar enlace de perfil"
-                        @click="copy(profileUrl, 'Enlace de perfil público copiado')">
+                        @click="copy(profileUrl, 'Enlace de perfil copiado')">
                         <Icon name="material-symbols:share" class="text-[18px]" />
                     </button>
                 </div>
