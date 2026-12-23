@@ -43,7 +43,7 @@ public class SendLinkEmailMailNotification {
                 FROM,
                 email,
                 "Verifica tu correo para reclamar tus insignias",
-                Templates.email(domain + "/profile?verify=" + code, code).render());
+                Templates.email(domain + "/settings?verify=" + code, code).render());
 
         try {
             resendClient.sendEmail("Bearer " + apiKey, request);

@@ -90,7 +90,11 @@ const initials = computed(() => {
                             </div>
                             <NuxtLink to="/profile" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
                                 <Icon name="material-symbols:person" class="text-lg" />
-                                Mi perfil y credenciales
+                                Mi perfil
+                            </NuxtLink>
+                            <NuxtLink to="/settings" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
+                                <Icon name="material-symbols:settings" class="text-lg" />
+                                Configuración
                             </NuxtLink>
                             <NuxtLink to="/logout?r=/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
                                 <Icon name="material-symbols:logout" class="text-lg" />
@@ -108,6 +112,11 @@ const initials = computed(() => {
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
                         <Icon :name="link.icon" class="text-xl" />
                         {{ link.label }}
+                    </NuxtLink>
+                    <NuxtLink v-if="me" to="/settings" @click="mobileOpen = false"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
+                        <Icon name="material-symbols:settings" class="text-xl" />
+                        Configuración
                     </NuxtLink>
                     <NuxtLink v-if="me" to="/logout?r=/" @click="mobileOpen = false"
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
