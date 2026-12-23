@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -31,6 +32,7 @@ public class UpdateAccount {
     private static final Set<String> LINKEDIN_HOSTS = Set.of("linkedin.com", "www.linkedin.com");
     private static final Set<String> STACKOVERFLOW_HOSTS = Set.of("stackoverflow.com", "www.stackoverflow.com");
     private static final Set<String> X_HOSTS = Set.of("x.com", "www.x.com", "twitter.com", "www.twitter.com");
+    private static final Pattern SAFE_HANDLE = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._/-]{0,120}$");
 
     private final GetCurrentSession getCurrentSession;
     private final CreateImage createImage;
@@ -47,12 +49,12 @@ public class UpdateAccount {
         account.fullName = newName;
         account.company = trimToNull(request.company());
         account.jobTitle = trimToNull(request.jobTitle());
-        account.websiteUrl = normalizeUrl(request.websiteUrl(), null, "Sitio web");
-        account.githubUrl = normalizeUrl(request.githubUrl(), GITHUB_HOSTS, "GitHub");
-        account.gitlabUrl = normalizeUrl(request.gitlabUrl(), GITLAB_HOSTS, "GitLab");
-        account.linkedinUrl = normalizeUrl(request.linkedinUrl(), LINKEDIN_HOSTS, "LinkedIn");
-        account.stackoverflowUrl = normalizeUrl(request.stackoverflowUrl(), STACKOVERFLOW_HOSTS, "Stack Overflow");
-        account.xUrl = normalizeUrl(request.xUrl(), X_HOSTS, "X");
+        account.websiteUrl = normalizeWebsiteUrl(request.websiteUrl());
+        account.githubUrl = normalizeSocial(request.githubUrl(), GITHUB_HOSTS, "https://github.com/", "GitHub");
+        account.gitlabUrl = normalizeSocial(request.gitlabUrl(), GITLAB_HOSTS, "https://gitlab.com/", "GitLab");
+        account.linkedinUrl = normalizeSocial(request.linkedinUrl(), LINKEDIN_HOSTS, "https://linkedin.com/in/", "LinkedIn");
+        account.stackoverflowUrl = normalizeSocial(request.stackoverflowUrl(), STACKOVERFLOW_HOSTS, "https://stackoverflow.com/users/", "Stack Overflow");
+        account.xUrl = normalizeSocial(request.xUrl(), X_HOSTS, "https://x.com/", "X");
 
         UUID oldAvatarId = account.avatarImageId;
         if (request.avatarBase64() != null && !request.avatarBase64().isBlank()) {
@@ -93,11 +95,41 @@ public class UpdateAccount {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
-    private String normalizeUrl(String raw, Set<String> allowedHosts, String label) {
+    private String normalizeWebsiteUrl(String raw) {
+        var value = trimToNull(raw);
+        if (value == null)
+            return null;
+        return validateUrl(value, null, "Sitio web");
+    }
+
+    /**
+     * Accepts either a plain username/handle (e.g. "ushieru" or "@ushieru") or a full URL
+     * belonging to one of the platform's allowed hosts, returning the canonical https:// URL.
+     */
+    private String normalizeSocial(String raw, Set<String> allowedHosts, String canonicalPrefix, String label) {
         var value = trimToNull(raw);
         if (value == null)
             return null;
 
+        var lower = value.toLowerCase(Locale.ROOT);
+        boolean looksLikeUrl = lower.startsWith("http://") || lower.startsWith("https://")
+                || allowedHosts.stream().anyMatch(h -> lower.startsWith(h + "/"));
+
+        if (looksLikeUrl) {
+            return validateUrl(value, allowedHosts, label);
+        }
+
+        var handle = value.replaceAll("^[@/]+", "").replaceAll("/+$", "");
+        if (handle.isEmpty() || handle.contains("..") || !SAFE_HANDLE.matcher(handle).matches())
+            throw DomainException.badRequest("El usuario de " + label + " contiene caracteres no válidos");
+
+        var full = canonicalPrefix + handle;
+        if (full.length() > 255)
+            throw DomainException.badRequest("El enlace de " + label + " es demasiado largo");
+        return full;
+    }
+
+    private String validateUrl(String value, Set<String> allowedHosts, String label) {
         var candidate = value.matches("(?i)^https?://.*") ? value : "https://" + value;
         URI uri;
         try {
