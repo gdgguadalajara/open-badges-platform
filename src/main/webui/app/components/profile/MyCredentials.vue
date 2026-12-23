@@ -84,7 +84,7 @@ defineExpose({ refresh })
         </div>
 
         <!-- Loading -->
-        <div v-if="status === 'pending'" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+        <div v-if="status === 'pending'" class="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
             <div v-for="i in 5" :key="i" class="card p-4">
                 <div class="skeleton aspect-square rounded-xl"></div>
                 <div class="skeleton h-4 w-3/4 mt-4"></div>
@@ -111,8 +111,8 @@ defineExpose({ refresh })
 
         <!-- Grid -->
         <template v-else>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-                <div v-for="assertion in paginatedAssertions.data" :key="assertion.id" class="card card-hover p-4 flex flex-col">
+            <div class="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+                <div v-for="assertion in paginatedAssertions.data" :key="assertion.id" class="card card-hover p-3 sm:p-4 flex flex-col min-w-0">
                     <button type="button" @click="openAssertion(assertion)" class="block w-full" :aria-label="`Ver ${assertion.badgeClass.name}`">
                         <div class="relative">
                             <img :src="assertion.badgeClass.jsonPayload.image" :alt="assertion.badgeClass.name"
@@ -137,36 +137,35 @@ defineExpose({ refresh })
                         </div>
                     </div>
 
-                    <div class="mt-3 pt-3 border-t border-line flex items-center gap-1.5">
+                    <div v-if="!assertion.isRevoked" class="mt-3 pt-3 border-t border-line grid grid-cols-3 gap-1.5">
                         <button
                             type="button"
-                            class="btn btn-outline btn-sm flex-1"
-                            :disabled="togglingId === assertion.id || assertion.isRevoked"
+                            class="btn btn-outline btn-sm !px-0 min-w-0 w-full"
+                            :disabled="togglingId === assertion.id"
                             :aria-label="assertion.isPublic ? 'Hacer privada' : 'Hacer pública'"
                             :title="assertion.isPublic ? 'Ocultar del perfil público' : 'Mostrar en perfil público'"
                             @click="toggleVisibility(assertion)"
                         >
-                            <Icon :name="assertion.isPublic ? 'material-symbols:visibility-off' : 'material-symbols:visibility'" class="text-lg" />
+                            <Icon :name="assertion.isPublic ? 'material-symbols:visibility-off' : 'material-symbols:visibility'" class="text-lg shrink-0" />
                         </button>
                         <button
                             type="button"
-                            class="btn btn-outline btn-sm flex-1"
-                            :disabled="assertion.isRevoked"
+                            class="btn btn-outline btn-sm !px-0 min-w-0 w-full"
                             aria-label="Compartir insignia"
                             title="Compartir o validar"
                             @click="openShare(assertion)"
                         >
-                            <Icon name="material-symbols:share" class="text-lg" />
+                            <Icon name="material-symbols:share" class="text-lg shrink-0" />
                         </button>
                         <a
                             :href="`/api/admin/assertions/${assertion.id}/bakedimage`"
                             target="_blank"
                             rel="noopener"
-                            class="btn btn-navy btn-sm flex-1"
+                            class="btn btn-navy btn-sm !px-0 min-w-0 w-full"
                             aria-label="Descargar insignia"
                             title="Descargar imagen de la insignia"
                         >
-                            <Icon name="material-symbols:download" class="text-lg" />
+                            <Icon name="material-symbols:download" class="text-lg shrink-0" />
                         </a>
                     </div>
                 </div>
