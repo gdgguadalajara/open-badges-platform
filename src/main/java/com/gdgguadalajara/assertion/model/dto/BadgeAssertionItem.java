@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.gdgguadalajara.assertion.model.AssertionStatus;
+import com.gdgguadalajara.mail.model.EmailDeliveryStatus;
 
 import io.quarkus.runtime.annotations.RegisterForReflection;
 
@@ -14,5 +15,9 @@ public record BadgeAssertionItem(
         AssertionStatus status,
         Instant issuedOn,
         String evidence,
-        boolean isPublic) {
+        boolean isPublic,
+        EmailDeliveryStatus emailStatus,
+        int emailAttempts,
+        String emailLastError,
+        String recipientHint) {
 }
