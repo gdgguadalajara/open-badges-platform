@@ -1,17 +1,17 @@
 <script setup>
 import { getApiAdminBadgesUuid } from '~/services/admin-resource/admin-resource'
-import { getApiV2IssuersIssuerUuidBadgesBadgeClassUuidAnalytics } from '~/services/issuer-analytics-resource/issuer-analytics-resource'
+import { getApiV2IssuersIssuerUuidBadgesBadgeClassUuidAnalytics } from '~/services/issuer-badge-class-resource/issuer-badge-class-resource'
 
 const route = useRoute()
 const organizationId = route.params.id
 const badgeId = route.params.badgeId
 
-const { data: payload, status } = useLazyAsyncData(() => getApiAdminBadgesUuid(badgeId))
+const { data: payload, status } = useLazyAsyncData('orgBadge-' + badgeId, () => getApiAdminBadgesUuid(badgeId))
 
-const { data: summary } = useLazyAsyncData(
+const { data: summary, refresh: refreshSummary } = useLazyAsyncData(
     'badgeAnalytics-' + badgeId,
     () => getApiV2IssuersIssuerUuidBadgesBadgeClassUuidAnalytics(organizationId, badgeId),
-    { transform: (data) => data.data },
+    { transform: (data) => (data.status === 200 ? data.data : null) },
 )
 </script>
 
@@ -30,6 +30,10 @@ const { data: summary } = useLazyAsyncData(
             <div class="card overflow-hidden p-6">
                 <div v-for="i in 4" :key="i" class="skeleton h-12 rounded-lg mb-3"></div>
             </div>
+        </div>
+
+        <div v-else-if="payload?.status !== 200" class="card card-pad empty">
+            <p class="text-sm text-ink-soft">No se pudo cargar la información de la credencial.</p>
         </div>
 
         <template v-else>
@@ -89,7 +93,7 @@ const { data: summary } = useLazyAsyncData(
 
             <!-- Recipients -->
             <div class="mt-6">
-                <OrganizationsIssuanceRecipients :issuer-uuid="organizationId" :badge-class-uuid="badgeId" />
+                <OrganizationsIssuanceRecipients :issuer-uuid="organizationId" :badge-class-uuid="badgeId" @updated="refreshSummary" />
             </div>
         </template>
     </div>

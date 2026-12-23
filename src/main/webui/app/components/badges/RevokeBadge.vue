@@ -1,5 +1,5 @@
 <script setup>
-import { patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidRevoke } from '~/services/issuer-revocation-resource/issuer-revocation-resource'
+import { patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidRevoke } from '~/services/issuer-badge-class-resource/issuer-badge-class-resource'
 
 const props = defineProps({
     issuerUuid: { type: String, required: true },

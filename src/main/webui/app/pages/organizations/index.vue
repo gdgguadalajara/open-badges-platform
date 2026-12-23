@@ -19,10 +19,12 @@ watch(params, _ => refresh())
                 <h1 class="page-title">Organizaciones</h1>
                 <p class="page-sub">Entidades emisoras registradas en la plataforma.</p>
             </div>
-            <NuxtLink to="/organizations/new" class="btn btn-primary shrink-0">
-                <Icon name="material-symbols:add" class="text-lg" />
-                Nueva organización
-            </NuxtLink>
+            <OnlySuperUsers>
+                <NuxtLink to="/organizations/new" class="btn btn-primary shrink-0">
+                    <Icon name="material-symbols:add" class="text-lg" />
+                    Nueva organización
+                </NuxtLink>
+            </OnlySuperUsers>
         </div>
 
         <div class="card overflow-hidden">

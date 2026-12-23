@@ -2,7 +2,7 @@
 import {
     patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertionsAssertionUuidRevoke,
     patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertionsAssertionUuidUnrevoke,
-} from '~/services/issuer-revocation-resource/issuer-revocation-resource'
+} from '~/services/issuer-assertion-resource/issuer-assertion-resource'
 
 const props = defineProps({
     issuerUuid: { type: String, required: true },

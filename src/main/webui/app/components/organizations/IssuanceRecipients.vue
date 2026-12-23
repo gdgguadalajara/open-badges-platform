@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { getApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertions } from '~/services/issuer-analytics-resource/issuer-analytics-resource'
-import type { AssertionStatus } from '~/services/issuer-analytics-resource/issuer-analytics-resource'
+import { getApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertions } from '~/services/issuer-assertion-resource/issuer-assertion-resource'
+import type { AssertionStatus } from '~/models'
 
 const props = defineProps({
     issuerUuid: { type: String, required: true },
     badgeClassUuid: { type: String, required: true },
 })
+const emit = defineEmits(['updated'])
 
 const { params, setParam, clearParam } = useParams('badgeAssertions' + props.badgeClassUuid + 'Params', { page: 1, size: 10, sort: 'issuedOn,desc' })
 const { data: paginated, status, refresh } = useLazyAsyncData(
@@ -122,7 +123,7 @@ watch(params, () => refresh())
                                         <Icon name="material-symbols:open-in-new" class="text-lg" />
                                     </a>
                                     <BadgesRevokeAssertionDialog :issuer-uuid="issuerUuid" :badge-class-uuid="badgeClassUuid" :assertion-uuid="item.assertionId"
-                                        :is-revoked="item.status === 'REVOKED'" @updated="refresh" />
+                                        :is-revoked="item.status === 'REVOKED'" @updated="() => { refresh(); emit('updated') }" />
                                 </div>
                             </td>
                         </tr>

@@ -47,7 +47,7 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
             </div>
         </div>
 
-        <template v-else>
+        <template v-else-if="payload?.status === 200">
             <!-- Header card -->
             <div class="card card-pad relative flex flex-col lg:flex-row gap-8 items-center lg:items-start">
                 <div class="rounded-[1.5rem] border border-line-strong bg-surface-2 p-2 shrink-0">

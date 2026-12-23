@@ -101,6 +101,8 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-danger: var(--danger);
+    --shadow-card: var(--shadow-card);
+    --shadow-card-hover: var(--shadow-card-hover);
 }
 
 /* ---- Base ---- */
@@ -119,6 +121,9 @@
     ::selection {
         background-color: var(--teal);
         color: #fff;
+    }
+    .dark ::selection {
+        color: #071223;
     }
 }
 
@@ -179,12 +184,18 @@
         background-color: var(--teal);
         color: #fff;
     }
+    .dark .btn-primary {
+        color: #071223;
+    }
     .btn-primary:hover {
         background-color: var(--teal-strong);
     }
     .btn-navy {
         background-color: var(--navy-800);
         color: #fff;
+    }
+    .dark .btn-navy {
+        color: #071223;
     }
     .btn-navy:hover {
         background-color: var(--navy-900);
