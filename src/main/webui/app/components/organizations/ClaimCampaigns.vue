@@ -201,7 +201,7 @@ onMounted(loadCampaigns)
         <form @submit.prevent="createCampaign" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="field md:col-span-2">
                 <label class="field-label" for="qr-title">Título del evento / campaña *</label>
-                <input id="qr-title" v-model="form.title" type="text" class="input" placeholder="Ej. DevFest Guadalajara 2026 — Keynote" required />
+                <input id="qr-title" v-model="form.title" type="text" class="input" placeholder="Ej. Conferencia anual — Taller de introducción" required />
             </div>
             <div class="field">
                 <label class="field-label" for="qr-start">Inicio *</label>

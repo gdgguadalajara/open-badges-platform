@@ -171,11 +171,11 @@ onMounted(() => {
                 </div>
                 <div class="field">
                     <label class="field-label" for="settings-job">Puesto</label>
-                    <input id="settings-job" v-model="form.jobTitle" type="text" class="input" maxlength="120" placeholder="Ej. Software Engineer" />
+                    <input id="settings-job" v-model="form.jobTitle" type="text" class="input" maxlength="120" placeholder="Ej. Ingeniería de software" />
                 </div>
                 <div class="field">
                     <label class="field-label" for="settings-company">Empresa u organización</label>
-                    <input id="settings-company" v-model="form.company" type="text" class="input" maxlength="120" placeholder="Ej. IBM" />
+                    <input id="settings-company" v-model="form.company" type="text" class="input" maxlength="120" placeholder="Ej. Mi organización" />
                 </div>
             </div>
 
