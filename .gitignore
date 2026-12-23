@@ -35,8 +35,9 @@ nb-configuration.xml
 # Local environment
 .env
 
-# Local opencode session
+# Local agent sessions
 opencode
+agy-session.sh
 
 # Plugin directory
 /.quarkus/cli/plugins/
