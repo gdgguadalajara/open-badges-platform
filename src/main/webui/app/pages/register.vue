@@ -20,7 +20,17 @@ const onCreateAccountSubmit = async (e) => {
         if (status < 200 || status >= 300)
             throw data
         await fetchMe(true)
-        await navigateTo('/badges')
+        let target = '/badges'
+        try {
+            const stored = sessionStorage.getItem('obp-return-to') || ''
+            if (stored.startsWith('/') && !stored.startsWith('//')) {
+                sessionStorage.removeItem('obp-return-to')
+                target = stored
+            }
+        } catch {
+            // ignore
+        }
+        await navigateTo(target)
     } catch (err) {
         toast.error({ title: err?.message || 'No se pudo completar el registro' })
     } finally {

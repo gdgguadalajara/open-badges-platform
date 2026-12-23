@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-    patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertionsAssertionUuidRevoke,
     patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertionsAssertionUuidUnrevoke,
 } from '~/services/issuer-assertion-resource/issuer-assertion-resource'
 
@@ -15,20 +14,44 @@ const emit = defineEmits(['updated'])
 const toast = useToast()
 const open = ref(false)
 const reason = ref('')
+const notifyRecipient = ref(false)
 const loading = ref(false)
 
-const openDialog = () => { reason.value = ''; open.value = true }
+const openDialog = () => {
+    reason.value = ''
+    notifyRecipient.value = false
+    open.value = true
+}
 
-const submitRevoke = () => {
-    if (!reason.value.trim()) { toast.error({ title: 'El motivo es obligatorio' }); return }
+const submitRevoke = async () => {
+    if (reason.value.trim().length < 5) {
+        toast.error({ title: 'El motivo debe tener al menos 5 caracteres' })
+        return
+    }
     loading.value = true
-    patchApiV2IssuersIssuerUuidBadgesBadgeClassUuidAssertionsAssertionUuidRevoke(
-        props.issuerUuid, props.badgeClassUuid, props.assertionUuid, { reason: reason.value })
-        .then(({ status }) => status == 200 ? Promise.resolve() : Promise.reject())
-        .then(_ => toast.success({ title: 'Credencial revocada' }))
-        .then(_ => { open.value = false; emit('updated') })
-        .catch(_ => toast.error({ title: 'Error al revocar la credencial' }))
-        .finally(() => loading.value = false)
+    try {
+        const res = await fetch(
+            `/api/v2/issuers/${props.issuerUuid}/badges/${props.badgeClassUuid}/assertions/${props.assertionUuid}/revoke`,
+            {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    reason: reason.value.trim(),
+                    notifyRecipient: notifyRecipient.value,
+                }),
+            },
+        )
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok)
+            throw data
+        toast.success({ title: 'Credencial revocada' })
+        open.value = false
+        emit('updated')
+    } catch (err: any) {
+        toast.error({ title: err?.message || 'Error al revocar la credencial' })
+    } finally {
+        loading.value = false
+    }
 }
 
 const submitUnrevoke = () => {
@@ -57,12 +80,19 @@ const submitUnrevoke = () => {
     </button>
 
     <AppModal v-model="open" title="Revocar credencial"
-        subtitle="Esta acción marcará la credencial como revocada y el estado será visible públicamente.">
+        subtitle="Esta acción marcará la credencial como revocada, la retirará del perfil público y quedará registrada en auditoría.">
         <form @submit.prevent="submitRevoke" class="flex flex-col gap-5">
             <div class="field">
-                <label class="field-label" for="revoke-reason">Motivo *</label>
-                <textarea id="revoke-reason" v-model="reason" class="textarea" rows="3" placeholder="Describe el motivo de la revocación" required></textarea>
+                <label class="field-label" for="revoke-reason">Motivo * (mín. 5 caracteres)</label>
+                <textarea id="revoke-reason" v-model="reason" class="textarea" rows="3" minlength="5" maxlength="255"
+                    placeholder="Describe el motivo de la revocación" required></textarea>
             </div>
+            <label class="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3.5 cursor-pointer">
+                <input type="checkbox" v-model="notifyRecipient" class="mt-0.5 h-4 w-4 accent-[var(--teal)]" />
+                <span class="text-sm text-ink-soft">
+                    Notificar por correo electrónico al destinatario (si su dirección está disponible).
+                </span>
+            </label>
             <div class="flex justify-end gap-3">
                 <button type="button" class="btn btn-ghost" @click="open = false">Cancelar</button>
                 <button class="btn btn-danger" :disabled="loading">

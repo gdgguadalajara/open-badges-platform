@@ -8,7 +8,7 @@ const organizationId = route.params.id
 
 const jsonDl = ref({})
 
-const { data: payload, status } = useLazyAsyncData(() => getApiAdminIssuersUuid(organizationId))
+const { data: payload, status, refresh } = useLazyAsyncData('issuer-' + organizationId, () => getApiAdminIssuersUuid(organizationId))
 
 watchEffect(() => {
     if (payload?.value?.status == 200)
@@ -46,10 +46,15 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
                         <img :src="payload.data.logoUrl" :alt="`Logo de ${payload.data.name}`" class="h-40 w-40 rounded-[calc(1.5rem-0.5rem)] object-cover" />
                     </div>
                     <div class="flex-1 flex flex-col gap-3 text-center md:text-left">
-                        <span class="badge badge-teal self-center md:self-start">
-                            <Icon name="material-symbols:domain" class="text-base" />
-                            Organización emisora
-                        </span>
+                        <div class="flex flex-wrap items-center justify-center md:justify-between gap-2">
+                            <span class="badge badge-teal">
+                                <Icon name="material-symbols:domain" class="text-base" />
+                                Organización emisora
+                            </span>
+                            <OnlySuperUsersOrMembers :issuer-uuid="organizationId" :roles="[MemberRole.OWNER]">
+                                <OrganizationsEditOrganizationModal :issuer="payload.data" @updated="refresh" />
+                            </OnlySuperUsersOrMembers>
+                        </div>
                         <h1 class="font-display text-3xl md:text-4xl font-bold tracking-tight">{{ payload.data.name }}</h1>
                         <p class="text-ink-soft text-balance">{{ payload.data.description }}</p>
                         <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-1">

@@ -7,7 +7,8 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         'privacy',
         'badges-badgeId',
         'organizations-id',
-        'u-accountUuid'
+        'u-accountUuid',
+        'claim-code'
     ]
 
     const isPublicRoute = publicRouteNames.includes(to.name as string)

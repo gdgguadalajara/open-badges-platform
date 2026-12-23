@@ -96,6 +96,11 @@ const refreshAll = () => {
                 </div>
             </div>
 
+            <!-- QR Campaigns -->
+            <div class="mt-6">
+                <OrganizationsClaimCampaigns :issuer-uuid="organizationId" :badge-class-uuid="badgeId" />
+            </div>
+
             <!-- Recipients -->
             <div class="mt-6">
                 <OrganizationsIssuanceRecipients :key="recipientsRefreshKey" :issuer-uuid="organizationId" :badge-class-uuid="badgeId" @updated="refreshSummary" />

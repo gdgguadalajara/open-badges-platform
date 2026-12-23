@@ -4,7 +4,18 @@ const { meResponse } = useAuth()
 
 const resolveSafeRedirect = () => {
     const raw = typeof route.query.r === 'string' ? route.query.r : ''
-    return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/profile'
+    if (raw.startsWith('/') && !raw.startsWith('//'))
+        return raw
+    try {
+        const stored = sessionStorage.getItem('obp-return-to') || ''
+        if (stored.startsWith('/') && !stored.startsWith('//')) {
+            sessionStorage.removeItem('obp-return-to')
+            return stored
+        }
+    } catch {
+        // ignore
+    }
+    return '/profile'
 }
 
 watchEffect(() => {

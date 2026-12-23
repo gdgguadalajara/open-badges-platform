@@ -17,6 +17,7 @@
     "marked": "^17.0.1",
     "nuxt": "^4.3.0",
     "nuxt-toast": "^1.4.0",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.1.18",
     "vue": "^3.5.27",
     "vue-router": "^4.6.4"
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^25.1.0",
+    "@types/qrcode": "^1.5.6",
     "orval": "^8.1.0"
   }
 }
