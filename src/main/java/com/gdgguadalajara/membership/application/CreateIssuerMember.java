@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @ApplicationScoped
 @RequiredArgsConstructor
+@Transactional
 public class CreateIssuerMember {
 
     public IssuerMember run(UUID issuerUuid, CreateIssuerMemberRequest request) {
@@ -25,9 +26,9 @@ public class CreateIssuerMember {
             throw DomainException.notFound("Emisor no encontrado");
         Account account = null;
         if (request.accountUuid() != null)
-            Account.<Account>findById(request.accountUuid());
-        if (request.email() != null)
-            account = Account.find("email", request.email()).firstResult();
+            account = Account.<Account>findById(request.accountUuid());
+        if (account == null && request.email() != null)
+            account = Account.find("email", request.email().trim().toLowerCase()).firstResult();
         if (account == null)
             throw DomainException.notFound("Cuenta no encontrada");
         var member = IssuerMember.<IssuerMember>find("issuer = ?1 and account = ?2", issuer, account)
@@ -37,7 +38,6 @@ public class CreateIssuerMember {
         return run(issuer, account, request.role());
     }
 
-    @Transactional
     public IssuerMember run(Issuer issuer, Account account, MemberRole role) {
         var issuerMember = new IssuerMember();
         issuerMember.issuer = issuer;

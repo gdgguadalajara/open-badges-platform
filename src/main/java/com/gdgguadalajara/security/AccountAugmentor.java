@@ -34,10 +34,12 @@ public class AccountAugmentor implements SecurityIdentityAugmentor {
 
         UserInfo userInfo = identity.getAttribute("userinfo");
         String email = null;
-        String name = userInfo.getString("name");
+        String name = null;
 
-        if (userInfo != null)
+        if (userInfo != null) {
             email = userInfo.getString("email");
+            name = userInfo.getString("name");
+        }
         if (email == null)
             email = identity.getPrincipal().getName();
         if (email == null || email.isBlank())

@@ -31,13 +31,15 @@ public class AssertionMetadata {
         } catch (JsonProcessingException e) {
             throw DomainException.badRequest("Error al generar el JSON-LD de la Assertion");
         }
-        assertion.htmlPayload = CreateAssertion.Templates.htmlPayload(domain, assertion).render()
-                .replaceAll("(?s)", "")
-                .replaceAll("(?s)\\s+", " ")
-                .replaceAll("> <", "><")
-                .replaceAll("\\s+\\{", "{")
-                .replaceAll("\\{\\s+", "{")
-                .replaceAll(";\\s+", ";")
-                .trim();
+        if (assertion.account != null) {
+            Hibernate.initialize(assertion.account);
+            assertion.htmlPayload = CreateAssertion.Templates.htmlPayload(domain, assertion).render()
+                    .replaceAll("(?s)\\s+", " ")
+                    .replaceAll("> <", "><")
+                    .replaceAll("\\s+\\{", "{")
+                    .replaceAll("\\{\\s+", "{")
+                    .replaceAll(";\\s+", ";")
+                    .trim();
+        }
     }
 }

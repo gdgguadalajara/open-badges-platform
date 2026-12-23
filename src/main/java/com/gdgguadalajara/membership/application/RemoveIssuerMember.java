@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 @ApplicationScoped
 @RequiredArgsConstructor
+@Transactional
 public class RemoveIssuerMember {
 
     public void run(UUID issuerUuid, UUID accountUuid) {
@@ -20,7 +21,6 @@ public class RemoveIssuerMember {
         run(member);
     }
 
-    @Transactional
     public void run(IssuerMember member) {
         member.delete();
     }

@@ -10,19 +10,19 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
+@Transactional
 public class RemoveBadgeClass {
 
-    public void run(UUID uuid) {
+    public void run(UUID issuerUuid, UUID uuid) {
         var badge = BadgeClass.<BadgeClass>findById(uuid);
-        if (badge == null)
-            return;
+        if (badge == null || !badge.issuer.id.equals(issuerUuid))
+            throw DomainException.notFound("Badge no encontrada");
         var count = Assertion.count("badgeClass", badge);
-        if (count < 0)
+        if (count > 0)
             throw DomainException.badRequest("No puedes eliminar una badge que ya ha sido emitida");
         run(badge);
     }
 
-    @Transactional
     public void run(BadgeClass badge) {
         badge.delete();
     }

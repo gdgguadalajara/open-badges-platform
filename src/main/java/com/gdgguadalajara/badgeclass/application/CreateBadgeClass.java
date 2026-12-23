@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 @ApplicationScoped
 @RequiredArgsConstructor
+@Transactional
 public class CreateBadgeClass {
 
     private final CreateImage createImage;
@@ -30,11 +31,10 @@ public class CreateBadgeClass {
     public BadgeClass run(UUID issuerUuid, CreateBadgeClassRequest request) {
         Issuer issuer = Issuer.<Issuer>findById(issuerUuid);
         if (issuer == null)
-            throw DomainException.notFound("Emisores no encontrado");
+            throw DomainException.notFound("Emisor no encontrado");
         return run(issuer, request);
     }
 
-    @Transactional
     public BadgeClass run(Issuer issuer, CreateBadgeClassRequest request) {
         var image = createImage.fromBase64(request.imageBase64());
         var badgeClass = new BadgeClass();

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @ApplicationScoped
 @RequiredArgsConstructor
+@Transactional
 public class UpdateIssuerMember {
 
     public IssuerMember run(UUID issuerUuid, UUID accountUuid, MemberRole role) {
@@ -22,7 +23,6 @@ public class UpdateIssuerMember {
         return run(member, role);
     }
 
-    @Transactional
     public IssuerMember run(IssuerMember member, MemberRole role) {
         member.role = role;
         member.persistAndFlush();

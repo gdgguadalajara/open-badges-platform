@@ -61,9 +61,10 @@ public class AuthenticationResource {
     @GET
     @Path("/logout")
     public Uni<Response> logout(@QueryParam("r") String redirect) {
+        var safeRedirect = (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")
+                && !redirect.contains("\r") && !redirect.contains("\n")) ? redirect : "/";
         return oidcSession.logout()
                 .onItem().transform(
-                        v -> Response.seeOther(URI.create((redirect != null && !redirect.isEmpty()) ? redirect : "/"))
-                                .build());
+                        v -> Response.seeOther(URI.create(safeRedirect)).build());
     }
 }

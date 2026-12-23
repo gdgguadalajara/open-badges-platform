@@ -40,8 +40,8 @@ public class IssuerAssertionResource {
     @POST
     @Authenticated
     @OrgRole({ MemberRole.OWNER })
-    public List<Assertion> create(UUID issuerUuid, UUID badgeClassUuid, EmitBadgeRequest request) {
-        return createAssertion.run(badgeClassUuid, request);
+    public List<Assertion> create(UUID issuerUuid, UUID badgeClassUuid, @Valid EmitBadgeRequest request) {
+        return createAssertion.run(issuerUuid, badgeClassUuid, request);
     }
 
     @GET

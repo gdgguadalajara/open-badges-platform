@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{assertion.badgeClass.name} - Otorgado a {assertion.account.fullName}</title>
+    <title>{assertion.badgeClass.name} - Otorgado a {assertion.account.fullName ?: 'Destinatario pendiente'}</title>
     <meta name="description" content="{assertion.badgeClass.description}">
     <link rel="canonical" href="{baseUrl}/api/v2/assertions/{assertion.id}">
 
@@ -16,13 +16,13 @@
     <meta property="og:url" content="{baseUrl}/api/v2/assertions/{assertion.id}">
     <meta property="og:title" content="{assertion.badgeClass.name}">
     <meta property="og:description"
-        content="Acreditación oficial emitida por {assertion.badgeClass.issuer.name} para {assertion.account.fullName}">
+        content="Acreditación oficial emitida por {assertion.badgeClass.issuer.name} para {assertion.account.fullName ?: 'Destinatario pendiente'}">
     <meta property="og:image" content="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
     <meta property="og:image:alt" content="Imagen de la insignia {assertion.badgeClass.name}">
     <meta property="og:locale" content="es_MX">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{assertion.badgeClass.name} - {assertion.account.fullName}">
+    <meta name="twitter:title" content="{assertion.badgeClass.name} - {assertion.account.fullName ?: 'Destinatario pendiente'}">
     <meta name="twitter:description" content="{assertion.badgeClass.description}">
     <meta name="twitter:image" content="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
 
@@ -30,7 +30,7 @@
         href="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
 
     <script type="application/ld+json">
-        {assertion.jsonPayload.raw}
+        {assertion.jsonPayload.replace('</', '<\\/').raw}
     </script>
 
     <style>
@@ -163,7 +163,7 @@
 
             <div class="recipient-info">
                 <span class="label">Otorgado a</span>
-                <span class="value">{assertion.account.fullName}</span>
+                <span class="value">{assertion.account.fullName ?: 'Destinatario pendiente'}</span>
             </div>
 
             <div style="display: flex; justify-content: space-around; text-align: left;">

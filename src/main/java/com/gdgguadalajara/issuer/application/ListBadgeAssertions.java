@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.gdgguadalajara.assertion.model.Assertion;
@@ -20,12 +21,12 @@ import com.gdgguadalajara.common.model.dto.PaginationRequestParams;
 import com.gdgguadalajara.common.utils.PanacheCriteria;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class ListBadgeAssertions {
 
-    @Transactional
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("issuedOn", "isPublic", "isRevoked");
+
     public PaginatedResponse<BadgeAssertionItem> run(UUID issuerUuid, UUID badgeClassUuid,
             AssertionFilterParams filters, PaginationRequestParams params) {
         BadgeClass badge = BadgeClass.<BadgeClass>findById(badgeClassUuid);
@@ -46,7 +47,7 @@ public class ListBadgeAssertions {
         if (filters.search != null && !filters.search.isBlank())
             criteria.like("recipientEmail", filters.search);
 
-        var page = criteria.orderBy(params.sortOrDefault("issuedOn,desc"))
+        var page = criteria.orderBy(params.sortOrDefault("issuedOn,desc"), ALLOWED_SORT_FIELDS)
                 .page(params.page, params.size)
                 .getResult();
 
@@ -60,7 +61,7 @@ public class ListBadgeAssertions {
     private void applyStatus(PanacheCriteria<Assertion> criteria, AssertionStatus status) {
         switch (status) {
             case CLAIMED -> criteria.isNotNull("account").eq("isRevoked", false);
-            case PENDING -> criteria.isNull("account");
+            case PENDING -> criteria.isNull("account").eq("isRevoked", false);
             case REVOKED -> criteria.eq("isRevoked", true);
         }
     }

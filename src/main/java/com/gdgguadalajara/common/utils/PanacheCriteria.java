@@ -8,12 +8,17 @@ import jakarta.persistence.Query;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
+import com.gdgguadalajara.common.model.DomainException;
 import com.gdgguadalajara.common.model.PaginatedResponse;
 import com.gdgguadalajara.common.model.PaginationMeta;
 
 public class PanacheCriteria<T extends PanacheEntityBase> {
+
+    private static final Pattern SAFE_FIELD_PATTERN = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_.]*$");
 
     private final Class<T> entityClass;
     private final StringJoiner whereClause = new StringJoiner(" AND ");
@@ -180,11 +185,33 @@ public class PanacheCriteria<T extends PanacheEntityBase> {
     }
 
     public PanacheCriteria<T> orderBy(String orderBy) {
-        if (orderBy.contains(",")) {
-            String[] parts = orderBy.split(",");
-            orderBy = parts[0] + " " + parts[1].toUpperCase();
+        return orderBy(orderBy, null);
+    }
+
+    public PanacheCriteria<T> orderBy(String orderBy, Set<String> allowedFields) {
+        if (orderBy == null || orderBy.isBlank()) {
+            this.orderBy = "";
+            return this;
         }
-        this.orderBy = orderBy;
+        String field;
+        String direction = "ASC";
+        if (orderBy.contains(",")) {
+            String[] parts = orderBy.split(",", 2);
+            field = parts[0].trim();
+            direction = parts[1].trim().toUpperCase();
+        } else {
+            String[] parts = orderBy.trim().split("\\s+", 2);
+            field = parts[0].trim();
+            if (parts.length == 2)
+                direction = parts[1].trim().toUpperCase();
+        }
+        if (!SAFE_FIELD_PATTERN.matcher(field).matches())
+            throw DomainException.badRequest("Campo de ordenamiento inválido");
+        if (allowedFields != null && !allowedFields.contains(field))
+            throw DomainException.badRequest("Campo de ordenamiento no permitido: " + field);
+        if (!"ASC".equals(direction) && !"DESC".equals(direction))
+            throw DomainException.badRequest("Dirección de ordenamiento inválida (use asc o desc)");
+        this.orderBy = field + " " + direction;
         return this;
     }
 

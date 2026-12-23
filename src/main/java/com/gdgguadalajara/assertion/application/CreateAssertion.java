@@ -45,10 +45,10 @@ public class CreateAssertion {
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
     public String domain;
 
-    public List<Assertion> run(UUID badgeClassUuid, EmitBadgeRequest request) {
+    public List<Assertion> run(UUID issuerUuid, UUID badgeClassUuid, EmitBadgeRequest request) {
         List<SendBadgeMailNotificationRequest> emailRequests = new ArrayList<>();
         BadgeClass badgeClass = BadgeClass.findById(badgeClassUuid);
-        if (badgeClass == null)
+        if (badgeClass == null || !badgeClass.issuer.id.equals(issuerUuid))
             throw DomainException.notFound("Badge no encontrada");
 
         List<String> validEmails = request.emails().stream()

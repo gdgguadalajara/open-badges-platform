@@ -80,6 +80,6 @@ public class IssuerBadgeClassResource {
     @Authenticated
     @OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })
     public void delete(UUID issuerUuid, UUID uuid) {
-        removeBadgeClass.run(uuid);
+        removeBadgeClass.run(issuerUuid, uuid);
     }
 }
