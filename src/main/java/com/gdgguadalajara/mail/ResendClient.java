@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
+import com.gdgguadalajara.mail.model.dto.ResendBatchResponse;
 import com.gdgguadalajara.mail.model.dto.ResendRequest;
+import com.gdgguadalajara.mail.model.dto.ResendResponse;
 
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
@@ -15,13 +17,13 @@ public interface ResendClient {
 
     @POST
     @Path("/emails")
-    void sendEmail(
+    ResendResponse sendEmail(
             @HeaderParam("Authorization") String authorization,
             ResendRequest request);
 
     @POST
     @Path("/emails/batch")
-    void sendBatch(
+    ResendBatchResponse sendBatch(
             @HeaderParam("Authorization") String authorization,
             List<ResendRequest> requests);
 }

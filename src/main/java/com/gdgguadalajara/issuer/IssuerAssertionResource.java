@@ -16,6 +16,11 @@ import com.gdgguadalajara.assertion.model.dto.UnrevokeAssertionResponse;
 import com.gdgguadalajara.common.model.PaginatedResponse;
 import com.gdgguadalajara.common.model.dto.PaginationRequestParams;
 import com.gdgguadalajara.issuer.application.ListBadgeAssertions;
+import com.gdgguadalajara.mail.application.ResendAssertionEmail;
+import com.gdgguadalajara.mail.application.ResendFailedBadgeEmails;
+import com.gdgguadalajara.mail.model.dto.ResendEmailRequest;
+import com.gdgguadalajara.mail.model.dto.ResendEmailResponse;
+import com.gdgguadalajara.mail.model.dto.ResendFailedBatchResponse;
 import com.gdgguadalajara.membership.model.MemberRole;
 import com.gdgguadalajara.security.annotations.OrgRole;
 
@@ -36,6 +41,8 @@ public class IssuerAssertionResource {
     private final ListBadgeAssertions listBadgeAssertions;
     private final RevokeAssertion revokeAssertion;
     private final UnrevokeAssertion unrevokeAssertion;
+    private final ResendAssertionEmail resendAssertionEmail;
+    private final ResendFailedBadgeEmails resendFailedBadgeEmails;
 
     @POST
     @Authenticated
@@ -70,4 +77,21 @@ public class IssuerAssertionResource {
         return unrevokeAssertion.run(issuerUuid, assertionUuid);
     }
 
+    @POST
+    @Path("/{assertionUuid}/resend-email")
+    @Authenticated
+    @OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })
+    public ResendEmailResponse resendEmail(UUID issuerUuid, UUID badgeClassUuid, UUID assertionUuid,
+            ResendEmailRequest request) {
+        return resendAssertionEmail.run(issuerUuid, badgeClassUuid, assertionUuid,
+                request != null ? request.confirmEmail() : null);
+    }
+
+    @POST
+    @Path("/resend-failed")
+    @Authenticated
+    @OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })
+    public ResendFailedBatchResponse resendFailed(UUID issuerUuid, UUID badgeClassUuid) {
+        return resendFailedBadgeEmails.run(issuerUuid, badgeClassUuid);
+    }
 }
