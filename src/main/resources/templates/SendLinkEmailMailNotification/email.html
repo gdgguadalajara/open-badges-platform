@@ -1,54 +1,78 @@
 {@String codeLink}
 {@String code}
 <!doctype html>
-<html>
+<html lang="es">
 
-<body>
-    <div
-        style='background-color:#F5F5F5;color:#262626;font-family:"Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial, sans-serif;font-size:16px;font-weight:400;letter-spacing:0.15008px;line-height:1.5;margin:0;padding:32px 0;min-height:100%;width:100%'>
-        <table align="center" width="100%" style="margin:0 auto;max-width:600px;background-color:#FFFFFF"
-            role="presentation" cellspacing="0" cellpadding="0" border="0">
-            <tbody>
-                <tr style="width:100%">
-                    <td>
-                        <div style="font-weight:normal;padding:16px 24px 16px 24px">
-                            Recibimos una solicitud para vincular este correo electrónico a
-                            tu identidad en nuestra plataforma de insignias digitales.
-                        </div>
-                        <div style="text-align:center;padding:16px 24px 16px 24px">
-                            <a href="{codeLink}"
-                                style="color:#FFFFFF;font-size:16px;font-weight:bold;background-color:#0082ce;border-radius:4px;display:inline-block;padding:12px 20px;text-decoration:none"
-                                target="_blank"><span><!--[if mso
-                      ]><i
-                        style="letter-spacing: 20px;mso-font-width:-100%;mso-text-raise:30"
-                        hidden
-                        >&nbsp;</i
-                      ><!
-                    [endif]--></span><span>Vincular correo</span><span><!--[if mso
-                      ]><i
-                        style="letter-spacing: 20px;mso-font-width:-100%"
-                        hidden
-                        >&nbsp;</i
-                      ><!
-                    [endif]--></span></a>
-                        </div>
-                        <div style="font-weight:normal;padding:16px 24px 16px 24px">
-                            O confirma la vinculacion desde tu perfil con el codigo: 
-                            <br />
-                            <strong>{code}</strong>
-                        </div>
-                        <div style="font-weight:normal;padding:16px 24px 16px 24px">
-                            Nota: Por seguridad, este link expirará en 15 minutos.
-                        </div>
-                        <div style="font-weight:normal;padding:16px 24px 16px 24px">
-                            Si no has sido tú, no te preocupes; simplemente borra este
-                            mensaje.
-                        </div>
-                    </td>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirma tu correo electrónico — Open Badges Platform</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#EEF2F7;color:#0B1B33;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#EEF2F7;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#FFFFFF;border:1px solid #DCE4EC;border-radius:16px;overflow:hidden;">
+          <!-- Top accent bar -->
+          <tr>
+            <td style="height:4px;background-color:#E8B545;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#0B1B33;padding:24px 32px;text-align:left;">
+              <div style="font-size:12px;color:#94A8BF;margin-bottom:4px;">Verificación de identidad</div>
+              <div style="font-size:18px;font-weight:600;color:#FFFFFF;">Open Badges Platform</div>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px 0;font-size:20px;font-weight:600;color:#0B1B33;">
+                Confirma tu correo electrónico
+              </h1>
+              <p style="margin:0 0 24px 0;font-size:15px;color:#40536B;">
+                Recibimos una solicitud para vincular este correo electrónico a tu cuenta y reclamar las insignias asociadas a esta dirección.
+              </p>
+
+              <!-- Primary CTA -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td style="background-color:#0E7490;border-radius:10px;">
+                    <a href="{codeLink}" target="_blank"
+                      style="display:inline-block;padding:13px 28px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;">
+                      Confirmar y vincular correo
+                    </a>
+                  </td>
                 </tr>
-            </tbody>
+              </table>
+
+              <p style="margin:0 0 10px 0;font-size:14px;color:#40536B;">
+                También puedes confirmar la vinculación desde tu perfil ingresando este código:
+              </p>
+              <div style="background-color:#F8FAFC;border:1px solid #DCE4EC;border-radius:10px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:#0B1B33;word-break:break-all;margin-bottom:24px;">
+                {code}
+              </div>
+
+              <p style="margin:0;font-size:13px;color:#40536B;">
+                Por seguridad, este enlace y código expirarán en <strong style="color:#0B1B33;">15 minutos</strong>.
+                Si no solicitaste esta vinculación, puedes ignorar este mensaje con tranquilidad.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#F8FAFC;border-top:1px solid #DCE4EC;padding:18px 32px;text-align:center;font-size:12px;color:#40536B;">
+              Open Badges Platform — GDG Guadalajara
+            </td>
+          </tr>
         </table>
-    </div>
+      </td>
+    </tr>
+  </table>
 </body>
 
 </html>
