@@ -10,6 +10,7 @@ import com.gdgguadalajara.assertion.application.ClaimAssertions;
 import com.gdgguadalajara.authentication.application.GetCurrentSession;
 import com.gdgguadalajara.authentication.model.dto.MeResponse;
 import com.gdgguadalajara.common.model.DomainException;
+import com.gdgguadalajara.membership.application.ClaimPendingMemberships;
 import com.gdgguadalajara.membership.model.IssuerMember;
 
 import io.quarkus.oidc.OidcSession;
@@ -32,6 +33,7 @@ public class AuthenticationResource {
     private final GetCurrentSession getCurrentSession;
     private final RegisterAccount registerAccount;
     private final ClaimAssertions claimAssertions;
+    private final ClaimPendingMemberships claimPendingMemberships;
 
     @GET
     @Path("/me")
@@ -56,6 +58,7 @@ public class AuthenticationResource {
         try {
             var account = getCurrentSession.run();
             claimAssertions.run(account);
+            claimPendingMemberships.run(account);
             return Response.seeOther(URI.create("/profile")).build();
         } catch (Exception e) {
             return Response.seeOther(URI.create("/register")).build();
