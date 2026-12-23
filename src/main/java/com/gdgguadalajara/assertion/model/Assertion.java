@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonRawValue;
@@ -14,16 +15,21 @@ import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
+@Table(name = "assertions", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_assertions_badge_recipient", columnNames = { "badge_class_id", "recipient_email" })
+})
 public class Assertion extends PanacheEntityBase {
 
     @Id
-    @GeneratedValue
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    @Column(name = "id", nullable = false, updatable = false)
     public UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -34,28 +40,30 @@ public class Assertion extends PanacheEntityBase {
     @JoinColumn(name = "account_id")
     public Account account;
 
-    @Column(nullable = false)
+    @Column(name = "recipient_email", nullable = false)
     public String recipientEmail;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "json_payload", columnDefinition = "TEXT")
     @JsonRawValue
     public String jsonPayload;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "html_payload", columnDefinition = "TEXT")
     @JsonIgnore
     public String htmlPayload;
 
-    @Column(nullable = false)
+    @Column(name = "is_public", nullable = false)
     public Boolean isPublic = true;
 
-    @Column(nullable = false)
+    @Column(name = "is_revoked", nullable = false)
     public Boolean isRevoked = false;
 
+    @Column(name = "revocation_reason")
     public String revocationReason;
-    
+
+    @Column(name = "evidence")
     public String evidence = "";
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "issued_on", nullable = false, updatable = false)
     public Instant issuedOn;
 }
