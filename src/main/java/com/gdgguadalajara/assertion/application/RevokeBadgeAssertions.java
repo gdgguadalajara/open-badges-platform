@@ -45,13 +45,17 @@ public class RevokeBadgeAssertions {
             revokedIds.add(assertion.id);
         }
 
+        int requestedCount = (request.assertionIds() != null && !request.assertionIds().isEmpty())
+                ? request.assertionIds().size()
+                : targets.size();
+
         return new RevokeBadgeAssertionsResponse(
                 issuerUuid,
                 badgeClassUuid,
                 request.reason(),
-                targets.size(),
+                requestedCount,
                 revokedIds.size(),
-                targets.size() - revokedIds.size(),
+                Math.max(0, requestedCount - revokedIds.size()),
                 Instant.now(),
                 revokedIds);
     }

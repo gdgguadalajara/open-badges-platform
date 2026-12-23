@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 public class ClaimAssertions {
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$",
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
             Pattern.CASE_INSENSITIVE);
 
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")
@@ -42,6 +42,9 @@ public class ClaimAssertions {
                 .filter(email -> !email.isEmpty() && EMAIL_PATTERN.matcher(email).matches())
                 .map(DigestUtils::sha256Hex)
                 .collect(Collectors.toList());
+
+        if (emailHashes.isEmpty())
+            return;
 
         List<Assertion> orphans = Assertion.find("recipientEmail IN ?1 AND account IS NULL",
                 emailHashes).list();

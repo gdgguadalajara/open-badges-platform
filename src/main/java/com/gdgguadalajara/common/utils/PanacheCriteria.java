@@ -248,7 +248,7 @@ public class PanacheCriteria<T extends PanacheEntityBase> {
 
         int totalPages = (totalRecords == 0) ? 0 : (int) Math.ceil((double) totalRecords / pageSize);
         Integer nextPage = (pageIndex < totalPages) ? pageIndex + 1 : null;
-        Integer prevPage = (pageIndex > 1) ? pageIndex - 1 : null;
+        Integer prevPage = (pageIndex > 1 && totalPages > 0) ? Math.min(pageIndex - 1, totalPages) : null;
 
         PaginationMeta meta = new PaginationMeta(
                 totalRecords,

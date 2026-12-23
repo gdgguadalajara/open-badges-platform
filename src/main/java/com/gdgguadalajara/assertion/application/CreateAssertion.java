@@ -39,7 +39,7 @@ public class CreateAssertion {
         public static native TemplateInstance htmlPayload(String baseUrl, Assertion assertion);
     }
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$",
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
             Pattern.CASE_INSENSITIVE);
 
     @ConfigProperty(name = "com.gdgguadalajara.open-badges-platform.domain")

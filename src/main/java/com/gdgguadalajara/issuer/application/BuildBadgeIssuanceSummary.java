@@ -14,12 +14,10 @@ import com.gdgguadalajara.common.model.dto.PaginationRequestParams;
 import com.gdgguadalajara.issuer.model.Issuer;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class BuildBadgeIssuanceSummary {
 
-    @Transactional
     public PaginatedResponse<BadgeIssuanceSummary> run(UUID issuerUuid, PaginationRequestParams params) {
         Issuer issuer = Issuer.<Issuer>findById(issuerUuid);
         if (issuer == null)
@@ -32,7 +30,7 @@ public class BuildBadgeIssuanceSummary {
         long totalRecords = badgePage.count();
         int totalPages = (totalRecords == 0) ? 0 : (int) Math.ceil((double) totalRecords / params.size);
         Integer nextPage = (params.page < totalPages) ? params.page + 1 : null;
-        Integer prevPage = (params.page > 1) ? params.page - 1 : null;
+        Integer prevPage = (params.page > 1 && totalPages > 0) ? Math.min(params.page - 1, totalPages) : null;
 
         List<BadgeIssuanceSummary> summaries = new ArrayList<>();
         for (BadgeClass badge : badges)
@@ -42,7 +40,6 @@ public class BuildBadgeIssuanceSummary {
         return new PaginatedResponse<>(summaries, meta);
     }
 
-    @Transactional
     public BadgeIssuanceSummary run(UUID issuerUuid, UUID badgeClassUuid) {
         BadgeClass badge = BadgeClass.<BadgeClass>findById(badgeClassUuid);
         if (badge == null || !badge.issuer.id.equals(issuerUuid))

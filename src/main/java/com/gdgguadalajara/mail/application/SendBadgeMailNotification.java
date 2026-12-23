@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.logging.Logger;
 
 import com.gdgguadalajara.assertion.model.Assertion;
 import com.gdgguadalajara.mail.ResendClient;
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SendBadgeMailNotification {
 
+    private static final Logger LOG = Logger.getLogger(SendBadgeMailNotification.class);
     private static final int RESEND_BATCH_MAX_SIZE = 100;
 
     @Inject
@@ -59,7 +61,7 @@ public class SendBadgeMailNotification {
                 try {
                     resendClient.sendBatch(authorization, chunk);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LOG.errorf(e, "Error enviando lote de %d correos de insignia", chunk.size());
                 }
             }
             return;
@@ -69,7 +71,7 @@ public class SendBadgeMailNotification {
             try {
                 resendClient.sendEmail(authorization, emailRequest);
             } catch (Exception e) {
-                e.printStackTrace();
+                LOG.errorf(e, "Error enviando correo de insignia a %s", emailRequest.to());
             }
         }
     }

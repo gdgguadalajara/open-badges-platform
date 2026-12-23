@@ -2,6 +2,7 @@ package com.gdgguadalajara.mail.application;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.logging.Logger;
 
 import com.gdgguadalajara.mail.ResendClient;
 import com.gdgguadalajara.mail.model.dto.ResendRequest;
@@ -16,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 @ApplicationScoped
 @RequiredArgsConstructor
 public class SendLinkEmailMailNotification {
+
+    private static final Logger LOG = Logger.getLogger(SendLinkEmailMailNotification.class);
 
     @Inject
     @RestClient
@@ -45,7 +48,7 @@ public class SendLinkEmailMailNotification {
         try {
             resendClient.sendEmail("Bearer " + apiKey, request);
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.errorf(e, "Error enviando correo de verificación a %s", email);
         }
         return Uni.createFrom().voidItem();
     }
