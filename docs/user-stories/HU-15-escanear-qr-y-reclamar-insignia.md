@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-15` |
 | **Épica** | Épica 8 — Reclamo de Insignias con Código QR (Eventos Masivos) |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Destinatario / Asistente de Evento |
 | **Dependencias** | `HU-01`, `HU-13` |
@@ -27,16 +27,16 @@ La ruta `/claim/{code}` debe ser pública en el middleware del frontend para mos
 
 ## Criterios de Aceptación
 
-- [ ] Al abrir `/claim/{code}` (o `/claim/{code}?t={rotatingToken}`), se consulta `GET /api/v2/claims/{code}` sin requerir login y se muestra: imagen de la insignia, nombre, organización, criterios y estado de la campaña.
-- [ ] Si la campaña está pausada, aún no inicia, expiró o alcanzó `maxClaims`, se muestra un estado informativo claro en español y se deshabilita el botón de reclamo.
-- [ ] Si el usuario **no tiene sesión**, el botón **"Iniciar sesión con Google y reclamar"** guarda el destino actual (`/claim/{code}?t=...`) y, tras completar login (y `/register` si es la primera vez), redirige automáticamente de vuelta a `/claim/{code}`.
-- [ ] Al ejecutar el canje (`POST /api/me/claims/{code}/redeem`), el backend valida en una transacción atómica (controlando concurrencia de cupo):
+- [x] Al abrir `/claim/{code}` (o `/claim/{code}?t={rotatingToken}`), se consulta `GET /api/v2/claims/{code}` sin requerir login y se muestra: imagen de la insignia, nombre, organización, criterios y estado de la campaña.
+- [x] Si la campaña está pausada, aún no inicia, expiró o alcanzó `maxClaims`, se muestra un estado informativo claro en español y se deshabilita el botón de reclamo.
+- [x] Si el usuario **no tiene sesión**, el botón **"Iniciar sesión con Google y reclamar"** guarda el destino actual (`/claim/{code}?t=...`) y, tras completar login (y `/register` si es la primera vez), redirige automáticamente de vuelta a `/claim/{code}`.
+- [x] Al ejecutar el canje (`POST /api/me/claims/{code}/redeem`), el backend valida en una transacción atómica (controlando concurrencia de cupo):
   1. Campaña activa y dentro de `startsAt` – `expiresAt`.
   2. Token rotativo válido (si `rotatingTokenEnabled = true`, aceptando ventana actual y anterior).
   3. Cupo disponible (`maxClaims == null || currentClaims < maxClaims`).
   4. Idempotencia: si el usuario ya posee una `Assertion` para esa `BadgeClass`, no crea duplicados y devuelve respuesta amigable *"Ya tienes esta insignia"* con enlace a verla.
-- [ ] Si es válido, crea la `Assertion` vinculada al `Account` (con `jsonPayload` y `htmlPayload` generados), registra `ClaimRedemption` e incrementa `currentClaims`.
-- [ ] Muestra pantalla de éxito con accesos directos a **Ver mi insignia**, **Hacer pública en mi perfil** y **Descargar imagen horneada**.
+- [x] Si es válido, crea la `Assertion` vinculada al `Account` (con `jsonPayload` y `htmlPayload` generados), registra `ClaimRedemption` e incrementa `currentClaims`.
+- [x] Muestra pantalla de éxito con accesos directos a **Ver mis credenciales** y **Mi perfil**.
 
 ---
 

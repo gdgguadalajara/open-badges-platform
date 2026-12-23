@@ -44,7 +44,7 @@
 | `HU-15` | [Escanear Código QR y reclamar insignia en 1 clic](user-stories/HU-15-escanear-qr-y-reclamar-insignia.md) | 8. Reclamo QR (Eventos Masivos) | Alta | ✅ Implementado (rama `modernization`) |
 | `HU-16` | [Actualizar información y logotipo de la organización](user-stories/HU-16-actualizar-organizacion.md) | 9. Autogestión de Organizaciones | Alta | ✅ Implementado (rama `modernization`) |
 | `HU-17` | [Invitaciones pendientes a miembros de organización](user-stories/HU-17-invitaciones-pendientes-miembros.md) | 2. Plataforma y Organizaciones | Media | ⬜ Por hacer |
-| `HU-18` | [Portal público de verificación Drag & Drop (`/verify`)](user-stories/HU-18-portal-verificacion-publica.md) | 4. Billetera y Verificación | Media | ⬜ Por hacer |
+| `HU-18` | [Validación oficial externa en 1EdTech (IMS Global)](user-stories/HU-18-portal-verificacion-publica.md) | 4. Billetera y Verificación | Media | ✅ Implementado (rama `modernization`) |
 | `HU-19` | [Búsqueda real de destinatarios y optimización con `pg_trgm`](user-stories/HU-19-busqueda-destinatarios-y-analiticas.md) | 3. Creación y Emisión | Alta | ✅ Implementado (rama `modernization`) |
 
 ---

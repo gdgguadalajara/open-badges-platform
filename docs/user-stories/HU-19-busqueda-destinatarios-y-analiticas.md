@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-19` |
 | **Épica** | Épica 3 — Creación y Emisión de Insignias |
-| **Estado** | 🟡 En progreso |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-06`, Migración `V1.0.1` (`pg_trgm`) |
@@ -27,9 +27,9 @@ Anteriormente `ListBadgeAssertions` aplicaba `LIKE` sobre `Assertion.recipientEm
 
 ## Criterios de Aceptación
 
-- [ ] Al escribir texto en el buscador de destinatarios, encuentra acreditaciones reclamadas cuyo `account.fullName` o `account.email` contenga el texto (case-insensitive).
-- [ ] Si el término de búsqueda es un correo electrónico válido completo, también encuentra acreditaciones pendientes (`account IS NULL`) comparando su hash SHA-256 contra `recipientEmail`.
-- [ ] Combinado con los filtros de estado (`CLAIMED`, `PENDING`, `REVOKED`) y fechas (`from`, `to`), mantiene paginación exacta.
+- [x] Al escribir texto en el buscador de destinatarios, encuentra acreditaciones reclamadas cuyo `account.fullName` o `account.email` contenga el texto (case-insensitive).
+- [x] Si el término de búsqueda es un correo electrónico válido completo, también encuentra acreditaciones pendientes (`account IS NULL`) comparando su hash SHA-256 contra `recipientEmail`.
+- [x] Combinado con los filtros de estado (`CLAIMED`, `PENDING`, `REVOKED`) y fechas (`from`, `to`), mantiene paginación exacta.
 
 ---
 

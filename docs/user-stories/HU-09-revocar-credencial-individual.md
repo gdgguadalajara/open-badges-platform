@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-09` |
 | **Épica** | Épica 6 — Revocación Completa de Credenciales y Auditoría |
-| **Estado** | 🟡 En progreso (base técnica existente, falta auditoría, notificación y pulido) |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-06`, `HU-08` |
@@ -28,12 +28,12 @@ El repositorio ya cuenta con el endpoint `PATCH /api/v2/issuers/{issuerUuid}/bad
 ## Criterios de Aceptación
 
 - [x] Existe endpoint de revocación individual protegido por `@OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })`.
-- [ ] El motivo de revocación es obligatorio (mínimo 5 caracteres, máximo 255) y se expone en `/api/v2/issuers/{issuerUuid}/revocations`.
-- [ ] Al revocar, se registra un evento en `AuditLog` indicando actor (`account_id`), `assertion_id`, motivo y timestamp.
-- [ ] La vista pública `GET /api/v2/assertions/{uuid}` (HTML y `application/ld+json`) refleja explícitamente el estado **Revocada** (`revoked: true`, `revocationReason`) y enlaza a la lista de revocación del emisor.
-- [ ] Si la credencial era pública (`isPublic = true`), deja de aparecer en el perfil público `/u/{accountUuid}`.
-- [ ] En la billetera del destinatario (`/badges`), la insignia aparece con un distintivo claro de **Revocada** y el motivo indicado.
-- [ ] El diálogo de revocación incluye una opción (checkbox) *"Notificar por correo al destinatario"* cuando el correo esté disponible (cuenta reclamada o `EmailDelivery` vigente).
+- [x] El motivo de revocación es obligatorio (mínimo 5 caracteres, máximo 255) y se expone en `/api/v2/issuers/{issuerUuid}/revocations`.
+- [x] Al revocar, se registra un evento en `AuditLog` indicando actor (`account_id`), `assertion_id`, motivo y timestamp.
+- [x] La vista pública `GET /api/v2/assertions/{uuid}` (HTML y `application/ld+json`) refleja explícitamente el estado **Revocada** (`revoked: true`, `revocationReason`) y enlaza a la lista de revocación del emisor.
+- [x] Si la credencial era pública (`isPublic = true`), deja de aparecer en el perfil público `/u/{accountUuid}`.
+- [x] En la billetera del destinatario (`/badges`), la insignia aparece con un distintivo claro de **Revocada** y el motivo indicado.
+- [x] El diálogo de revocación incluye una opción (checkbox) *"Notificar por correo al destinatario"* cuando el correo esté disponible (cuenta reclamada o `EmailDelivery` vigente).
 
 ---
 

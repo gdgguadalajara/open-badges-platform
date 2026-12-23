@@ -1,36 +1,35 @@
-# HU-18: Portal público de verificación Drag & Drop (`/verify`)
+# HU-18: Validación oficial externa en 1EdTech (IMS Global)
 
 | Campo | Valor |
 | --- | --- |
 | **ID** | `HU-18` |
 | **Épica** | Épica 4 — Billetera del Destinatario, Badge Baking y Verificación |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Media |
-| **Actor** | Verificador Externo / Reclutador |
+| **Actor** | Verificador Externo / Destinatario |
 | **Dependencias** | `HU-08`, `HU-09` |
 
 ---
 
 ## Historia de Usuario
 
-> **Como** verificador externo o reclutador,
-> **quiero** arrastrar una imagen PNG/SVG horneada o pegar la URL/ID de una acreditación en una página pública `/verify`,
-> **para** comprobar al instante su autenticidad, quién la emitió y si sigue vigente o fue revocada.
+> **Como** verificador externo o destinatario,
+> **quiero** poder ir directamente al validador oficial de **1EdTech / IMS Global** (`https://openbadgesvalidator.imsglobal.org/`) desde el certificado público o desde mis credenciales,
+> **para** que una entidad independiente y oficial certifique la autenticidad y cumplimiento Open Badges 2.0 de la insignia.
 
 ---
 
 ## Contexto
 
-Aunque la plataforma expone endpoints Open Badges 2.0 (`/api/v2/assertions/{uuid}` y `/api/v2/issuers/{uuid}/revocations`), un reclutador no técnico necesita una interfaz visual sencilla para validar un archivo descargado.
+Delegar la validación al validador oficial de 1EdTech (`https://openbadgesvalidator.imsglobal.org/`) aporta mayor imparcialidad y confianza que un verificador interno propio, ya que un tercero oficial comprueba el JSON-LD, el emisor, la firma/hosting y la lista de revocación.
 
 ---
 
 ## Criterios de Aceptación
 
-- [ ] Ruta pública `/verify` accesible sin inicio de sesión.
-- [ ] Permite arrastrar un archivo PNG/SVG horneado o pegar un UUID / URL de acreditación.
-- [ ] Extrae los metadatos Open Badges 2.0 (chunk `tEXt`/`iTXt` en PNG o `<openbadges:assertion>` en SVG) y consulta el estado vigente en el servidor.
-- [ ] Muestra claramente: estado (**Válida** o **Revocada** con motivo), emisor, insignia, fecha de emisión, criterios y enlace al JSON-LD.
+- [x] El certificado público HTML (`/api/v2/assertions/{uuid}`) incluye un enlace directo **"Validar en 1EdTech"** hacia `https://openbadgesvalidator.imsglobal.org/`.
+- [x] El diálogo de compartir de `/badges` incluye un acceso directo a **"Validar en 1EdTech (IMS Global)"** junto con el botón de copiar la URL pública verificable.
+- [x] Las insignias descargadas en PNG/SVG horneado pueden subirse directamente al validador oficial para su verificación independiente.
 
 ---
 

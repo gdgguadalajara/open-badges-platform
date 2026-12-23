@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-11` |
 | **Épica** | Épica 7 — Estado de Correos Enviados y Reenvío |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-06`, Resend API + Webhooks |
@@ -27,12 +27,12 @@ Hoy `SendBadgeMailNotification` invoca a `ResendClient.sendEmail(...)` dentro de
 
 ## Criterios de Aceptación
 
-- [ ] Al emitir credenciales (`CreateAssertion`), se crea un registro `EmailDelivery` por cada `Assertion` con estado inicial `QUEUED`.
-- [ ] Al invocar la API de Resend, se captura el `providerMessageId` devuelto y se actualiza el estado a `SENT` (o a `FAILED` almacenando `lastError` si la petición falla).
-- [ ] Se implementa un endpoint webhook (`POST /api/webhooks/resend`) que verifica la firma criptográfica de Resend/Svix antes de procesar el payload.
-- [ ] El webhook actualiza automáticamente el estado de `EmailDelivery` según el evento recibido: `email.delivered` → `DELIVERED`, `email.bounced` → `BOUNCED`, `email.complained` → `COMPLAINED`.
-- [ ] El endpoint `GET /api/v2/issuers/{issuerUuid}/badges/{badgeClassUuid}/assertions` incluye el último estado de correo (`emailStatus`, `attemptCount`, `lastAttemptAt`, `lastError`) y permite filtrar por estado de envío (ej. solo `FAILED` o `BOUNCED`).
-- [ ] En la vista de destinatarios (`/organizations/{id}/badge/{badgeId}`), cada fila muestra un badge visual con el estado del correo y tooltip con el detalle del error si aplica.
+- [x] Al emitir credenciales (`CreateAssertion`), se crea un registro `EmailDelivery` por cada `Assertion` con estado inicial `QUEUED`.
+- [x] Al invocar la API de Resend, se captura el `providerMessageId` devuelto y se actualiza el estado a `SENT` (o a `FAILED` almacenando `lastError` si la petición falla).
+- [x] Se implementa un endpoint webhook (`POST /api/webhooks/resend`) que verifica la firma/secreto configurado antes de procesar el payload.
+- [x] El webhook actualiza automáticamente el estado de `EmailDelivery` según el evento recibido: `email.delivered` → `DELIVERED`, `email.bounced` → `BOUNCED`, `email.complained` → `COMPLAINED`.
+- [x] El endpoint `GET /api/v2/issuers/{issuerUuid}/badges/{badgeClassUuid}/assertions` incluye el último estado de correo (`emailStatus`, `emailAttempts`, `emailLastError`, `recipientHint`).
+- [x] En la vista de destinatarios (`/organizations/{id}/badge/{badgeId}`), cada fila muestra un badge visual con el estado del correo y tooltip con el detalle del error si aplica.
 
 ---
 

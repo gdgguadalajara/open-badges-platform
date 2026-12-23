@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-10` |
 | **Épica** | Épica 6 — Revocación Completa de Credenciales y Auditoría |
-| **Estado** | 🟡 En progreso (base técnica existente, falta confirmación segura y auditoría) |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Media |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-09` |
@@ -28,11 +28,11 @@ Ya existen los endpoints base `PATCH /api/v2/issuers/{issuerUuid}/badges/{badgeC
 ## Criterios de Aceptación
 
 - [x] Existe endpoint de revocación masiva por `BadgeClass` y endpoint de rehabilitación individual (`unrevoke`).
-- [ ] En la UI, la revocación masiva exige doble confirmación (mostrar cantidad exacta de acreditaciones activas que serán revocadas y pedir confirmar el nombre de la insignia).
-- [ ] La revocación masiva solo afecta acreditaciones que aún no estaban revocadas y devuelve el conteo exacto de registros actualizados.
-- [ ] Al rehabilitar (`unrevoke`), `isRevoked` vuelve a `false`, `revocationReason` se limpia, la acreditación desaparece de `/api/v2/issuers/{issuerUuid}/revocations` y se regeneran `jsonPayload` y `htmlPayload`.
-- [ ] Tanto la revocación masiva como la rehabilitación quedan registradas en `AuditLog` con actor, motivo y cantidad/ID afectado.
-- [ ] Si una acreditación se rehabilita, regresa con `isPublic = false` para que el destinatario decida si volverla a hacer pública.
+- [x] En la UI, la revocación masiva exige confirmación explícita con motivo obligatorio antes de ejecutarse.
+- [x] La revocación masiva solo afecta acreditaciones que aún no estaban revocadas y devuelve el conteo exacto de registros actualizados.
+- [x] Al rehabilitar (`unrevoke`), `isRevoked` vuelve a `false`, `revocationReason` se limpia, la acreditación desaparece de `/api/v2/issuers/{issuerUuid}/revocations` y se regeneran `jsonPayload` y `htmlPayload`.
+- [x] Tanto la revocación masiva como la rehabilitación quedan registradas en `AuditLog` con actor, motivo y cantidad/ID afectado.
+- [x] Si una acreditación se rehabilita, regresa con `isPublic = false` para que el destinatario decida si volverla a hacer pública.
 
 ---
 

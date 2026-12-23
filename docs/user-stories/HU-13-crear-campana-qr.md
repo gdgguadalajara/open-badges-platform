@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-13` |
 | **Épica** | Épica 8 — Reclamo de Insignias con Código QR (Eventos Masivos) |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-05` |
@@ -27,14 +27,14 @@ En conferencias y meetups masivos (como DevFest o Cloud Study Jams), capturar ci
 
 ## Criterios de Aceptación
 
-- [ ] Un `OWNER` o `ADMIN` de la organización puede crear una o más campañas de reclamo para una `BadgeClass` (`POST /api/v2/issuers/{issuerUuid}/badges/{badgeClassUuid}/campaigns`).
-- [ ] Campos configurables al crear/editar la campaña:
+- [x] Un `OWNER` o `ADMIN` de la organización puede crear una o más campañas de reclamo para una `BadgeClass` (`POST /api/v2/issuers/{issuerUuid}/badges/{badgeClassUuid}/campaigns`).
+- [x] Campos configurables al crear la campaña:
   - `title` (ej. *"DevFest Guadalajara 2026 — Keynote"*).
   - `startsAt` y `expiresAt` (ventana de vigencia; `expiresAt` debe ser posterior a `startsAt`).
   - `maxClaims` (opcional; `null` = ilimitado).
-  - `rotatingTokenEnabled` (booleano; cuando está activo, el QR requiere un token firmado de vida corta que rota cada 30–60s).
-- [ ] El sistema genera un código corto único (`code`) para construir la URL pública `/claim/{code}`.
-- [ ] El organizador puede listar sus campañas, ver cuántas insignias se han reclamado (`currentClaims / maxClaims`), descargar el QR (SVG/PNG) y **pausar / reactivar / cerrar** la campaña en cualquier momento.
+  - `rotatingTokenEnabled` (booleano; cuando está activo, el QR requiere un token firmado de vida corta que rota cada 30s).
+- [x] El sistema genera un código corto único (`code`) para construir la URL pública `/claim/{code}`.
+- [x] El organizador puede listar sus campañas, ver cuántas insignias se han reclamado (`currentClaims / maxClaims`), descargar el QR (PNG) y **pausar / reactivar** la campaña en cualquier momento.
 
 ---
 

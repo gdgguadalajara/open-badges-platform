@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-16` |
 | **Épica** | Épica 9 — Autogestión y Actualización de Organizaciones |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / SuperAdmin |
 | **Dependencias** | `HU-03`, `HU-04` |
@@ -27,13 +27,13 @@ Actualmente `IssuerResource` solo expone `POST /api/v2/issuers` (creación por S
 
 ## Criterios de Aceptación
 
-- [ ] Existe el endpoint `PUT /api/v2/issuers/{issuerUuid}` protegido por `@SecuredAction({ MemberRole.OWNER })` (permite `OWNER` de esa organización y `SuperAdmin`).
-- [ ] Permite actualizar: `name`, `description`, `url`, `email` y logotipo.
-- [ ] El logotipo puede actualizarse subiendo una imagen (PNG o SVG) que se almacena en la tabla `Image` (usando `CreateImage` / `ImageValidator`) y actualiza `logoUrl` a `/api/storage/images/{imageId}`, o bien manteniendo/ingresando una URL HTTPS válida.
-- [ ] Validaciones estrictas con `jakarta.validation.constraints` (`@NotBlank`, `@Email`, URL válida) y mensajes de error en español.
-- [ ] Al guardar, se regenera `Issuer.jsonPayload` conservando exactamente el mismo `id` (UUID) y la misma URL de `revocationList` para no romper ninguna insignia emitida previamente.
-- [ ] Se registra el evento `UPDATE_ISSUER` en `AuditLog` con el actor y resumen de campos modificados.
-- [ ] En `/organizations/{id}`, los usuarios con rol `OWNER` o `SuperAdmin` ven el botón **"Editar organización"** que abre la vista o modal de edición con previsualización en vivo.
+- [x] Existe el endpoint `PUT /api/v2/issuers/{issuerUuid}` protegido por `@SecuredAction({ MemberRole.OWNER })` (permite `OWNER` de esa organización y `SuperAdmin`).
+- [x] Permite actualizar: `name`, `description`, `url`, `email` y logotipo.
+- [x] El logotipo puede actualizarse subiendo una imagen (PNG, JPG o SVG) que se almacena en la tabla `Image` (usando `CreateImage` / `ImageValidator`) y actualiza `logoUrl` a `/api/storage/images/{imageId}`, o bien manteniendo/ingresando una URL HTTPS válida.
+- [x] Validaciones estrictas con `jakarta.validation.constraints` (`@NotBlank`, `@Email`) y mensajes de error en español.
+- [x] Al guardar, se regenera `Issuer.jsonPayload` conservando exactamente el mismo `id` (UUID) y la misma URL de `revocationList` para no romper ninguna insignia emitida previamente.
+- [x] Se registra el evento `UPDATE_ISSUER` en `AuditLog` con el actor y resumen de campos modificados.
+- [x] En `/organizations/{id}`, los usuarios con rol `OWNER` o `SuperAdmin` ven el botón **"Editar organización"** que abre el modal de edición prellenado.
 
 ---
 

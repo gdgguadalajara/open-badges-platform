@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-12` |
 | **Épica** | Épica 7 — Estado de Correos Enviados y Reenvío |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Alta |
 | **Actor** | Org Owner / Org Admin |
 | **Dependencias** | `HU-11` |
@@ -30,14 +30,14 @@ Por cumplimiento de Open Badges 2.0, `Assertion.recipientEmail` almacena únicam
 
 ## Criterios de Aceptación
 
-- [ ] En la tabla de destinatarios, cada fila elegible muestra un botón **"Reenviar correo"**.
-- [ ] Existe una acción masiva **"Reenviar a fallidos"** que reenvía a todas las acreditaciones en estado `FAILED` o `BOUNCED` de esa insignia que cumplan las reglas de cooldown.
-- [ ] **Reglas anti-spam:**
+- [x] En la tabla de destinatarios, cada fila elegible muestra un botón **"Reenviar correo"**.
+- [x] Existe una acción masiva **"Reenviar a fallidos"** que reenvía a todas las acreditaciones en estado `FAILED` o `BOUNCED` de esa insignia que cumplan las reglas de cooldown.
+- [x] **Reglas anti-spam:**
   - No permitir reenviar a la misma `Assertion` si pasaron menos de `15 minutos` desde `lastAttemptAt`.
   - Límite máximo de intentos configurable (por defecto `5`).
-- [ ] No permitir reenvío si la `Assertion` está revocada (`isRevoked = true`).
-- [ ] Cada reenvío actualiza `attemptCount`, `lastAttemptAt`, `providerMessageId`, `status` y registra un evento en `AuditLog`.
-- [ ] Un scheduler (`EmailRetentionCleanup`) purga periódicamente `encryptedEmail` de registros ya reclamados o mayores a 30 días.
+- [x] No permitir reenvío si la `Assertion` está revocada (`isRevoked = true`).
+- [x] Cada reenvío actualiza `attemptCount`, `lastAttemptAt`, `providerMessageId`, `status` y registra un evento en `AuditLog`.
+- [x] Un scheduler (`EmailRetentionCleanup`) purga periódicamente `recipientEmailRaw` de registros ya reclamados o mayores a 30 días.
 
 ---
 

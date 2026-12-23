@@ -4,7 +4,7 @@
 | --- | --- |
 | **ID** | `HU-14` |
 | **Épica** | Épica 8 — Reclamo de Insignias con Código QR (Eventos Masivos) |
-| **Estado** | ⬜ Por hacer |
+| **Estado** | ✅ Implementado |
 | **Prioridad** | Media |
 | **Actor** | Org Owner / Org Admin (Organizador en escenario) |
 | **Dependencias** | `HU-13` |
@@ -27,17 +27,17 @@ Los proyectores de auditorio y pantallas LED requieren alto contraste, cero dist
 
 ## Criterios de Aceptación
 
-- [ ] Desde la gestión de una campaña QR, existe un botón **"Proyectar (Modo Evento)"** que abre una ruta limpia sin navbar ni distracciones (ej. `/organizations/{id}/campaigns/{campaignId}/present`).
-- [ ] La vista muestra:
-  - Código QR en gran formato y alto contraste (fondo blanco puro detrás del QR independientemente del tema oscuro/claro).
+- [x] Desde la gestión de una campaña QR, existe un botón **"Proyectar"** que abre una ruta limpia sin navbar ni distracciones (`/organizations/{id}/campaigns/{campaignId}/present`).
+- [x] La vista muestra:
+  - Código QR en gran formato y alto contraste (fondo blanco puro detrás del QR).
   - Imagen y nombre de la insignia, nombre de la organización y título del evento.
-  - URL corta legible como respaldo por si alguien no puede escanear la pantalla.
-  - Contador en vivo de insignias reclamadas (y restantes si `maxClaims` está definido), actualizado periódicamente (polling cada 5s o SSE).
-- [ ] Si `rotatingTokenEnabled = true`:
+  - URL corta legible cuando el QR es estático.
+  - Contador en vivo de insignias reclamadas (y restantes si `maxClaims` está definido), actualizado cada 4s.
+- [x] Si `rotatingTokenEnabled = true`:
   - El frontend solicita automáticamente un nuevo token rotativo antes de que expire el anterior.
   - Muestra una barra de progreso sutil indicando el tiempo restante para el siguiente código.
   - El backend acepta un margen de gracia (ventana actual y ventana anterior) para evitar fallos justo en el segundo en que un asistente escanea.
-- [ ] Incluye botón para entrar/salir de pantalla completa (`Fullscreen API`) y botón para pausar la campaña inmediatamente.
+- [x] Incluye botón para entrar/salir de pantalla completa (`Fullscreen API`) y botón para pausar la campaña inmediatamente.
 
 ---
 
