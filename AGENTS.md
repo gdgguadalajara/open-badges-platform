@@ -64,8 +64,8 @@ src/main/java/com/gdgguadalajara/[module_name]/
 
 ### A. Capa de Modelo (Domain & DTOs)
 
-- **Entidades:** Deben extender `PanacheEntityBase`.
-- **Claves Primarias:** Usar `UUID` con `@Id` y `@GeneratedValue`.
+- **Entidades:** Deben extender `PanacheEntityBase` y declarar explícitamente `@Table(name = "...")` y `@Column(name = "...")` en `snake_case` (ej. `badge_classes`, `created_at`).
+- **Claves Primarias (UUIDv7):** Usar `UUID` con `@Id` y `@UuidGenerator(style = UuidGenerator.Style.VERSION_7)` (RFC 9562, ordenables por tiempo y amigables con índices B-Tree en PostgreSQL).
 - **Timestamps:** Usar `@CreationTimestamp` (`updatable = false`) y `@UpdateTimestamp` cuando se requiera auditoría de actualización.
 - **DTOs:** Implementar como Java `record`.
 - **Validación:** Usar anotaciones de `jakarta.validation.constraints` (`@NotBlank`, `@Email`, `@Valid`, etc.) en los DTOs de entrada.

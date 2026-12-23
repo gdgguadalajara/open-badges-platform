@@ -165,85 +165,85 @@ flowchart TD
 
 ## 4. Modelo Entidad-Relación (Estado Actual)
 
-Refleja el esquema real definido en `src/main/resources/db/migration/V1.0.0__Initial_Schema.sql`.
+Refleja el esquema real en `snake_case` con claves primarias **UUIDv7** definido en `src/main/resources/db/migration/V1.0.0__Initial_Schema.sql`.
 
 ```mermaid
 erDiagram
-    Account {
-        uuid id PK
+    accounts {
+        uuid id PK "UUIDv7"
         varchar email UK "Correo principal OIDC"
-        varchar fullName
-        boolean isSuperAdmin
-        timestamptz createdAt
+        varchar full_name
+        boolean is_super_admin
+        timestamptz created_at
     }
 
-    LinkedEmail {
-        uuid id PK
+    linked_emails {
+        uuid id PK "UUIDv7"
         uuid account_id FK
         varchar email
         boolean verified
-        varchar verificationCode
-        timestamptz expiresAt
+        varchar verification_code
+        timestamptz expires_at
     }
 
-    Issuer {
-        uuid id PK
+    issuers {
+        uuid id PK "UUIDv7"
         varchar name
         text description
         varchar url
         varchar email
-        varchar logoUrl
-        text jsonPayload "Open Badges 2.0 Profile"
-        timestamptz createdAt
+        varchar logo_url
+        text json_payload "Open Badges 2.0 Profile"
+        timestamptz created_at
     }
 
-    IssuerMember {
-        uuid id PK
+    issuer_members {
+        uuid id PK "UUIDv7"
         uuid issuer_id FK "UK con account_id"
         uuid account_id FK "UK con issuer_id"
         varchar role "OWNER | ADMIN"
-        timestamptz createdAt
+        timestamptz created_at
     }
 
-    Image {
-        uuid id PK
+    images {
+        uuid id PK "UUIDv7"
         varchar content_type "image/png | image/svg+xml"
         bytea data
-        timestamptz createdAt
+        timestamptz created_at
     }
 
-    BadgeClass {
-        uuid id PK
+    badge_classes {
+        uuid id PK "UUIDv7"
         uuid issuer_id FK
         uuid image_id FK
         varchar name
         text description
-        text criteriaMd
-        text jsonPayload "Open Badges 2.0 BadgeClass"
-        timestamptz createdAt
+        text criteria_md
+        text json_payload "Open Badges 2.0 BadgeClass"
+        timestamptz created_at
     }
 
-    Assertion {
-        uuid id PK
-        uuid badge_class_id FK
+    assertions {
+        uuid id PK "UUIDv7"
+        uuid badge_class_id FK "UK con recipient_email"
         uuid account_id FK "Nullable hasta ser reclamada"
-        varchar recipientEmail "SHA-256 hex del correo"
-        text jsonPayload "Open Badges 2.0 Assertion"
-        text htmlPayload "Vista HTML pre-renderizada"
-        boolean isPublic
-        boolean isRevoked
-        varchar revocationReason
+        varchar recipient_email "SHA-256 hex del correo"
+        text json_payload "Open Badges 2.0 Assertion"
+        text html_payload "Vista HTML pre-renderizada"
+        boolean is_public
+        boolean is_revoked
+        varchar revocation_reason
         varchar evidence
-        timestamptz issuedOn
+        timestamptz issued_on
     }
 
-    Account ||--o{ LinkedEmail : "vincula correos secundarios"
-    Account ||--o{ IssuerMember : "pertenece a"
-    Issuer ||--o{ IssuerMember : "tiene miembros"
-    Issuer ||--o{ BadgeClass : "define"
-    Image ||--o{ BadgeClass : "ilustra"
-    BadgeClass ||--o{ Assertion : "se emite como"
-    Account |o--o{ Assertion : "reclama y posee"
+    accounts ||--o{ linked_emails : "vincula correos secundarios"
+    accounts ||--o{ issuer_members : "pertenece a"
+    issuers ||--o{ issuer_members : "tiene miembros"
+    issuers ||--o{ badge_classes : "define"
+    images ||--o{ badge_classes : "ilustra"
+    badge_classes ||--o{ assertions : "se emite como"
+    accounts |o--o{ assertions : "reclama y posee"
 ```
 
 ### 4.1 Extensión de Modelo Propuesta (Próximas Funcionalidades)
