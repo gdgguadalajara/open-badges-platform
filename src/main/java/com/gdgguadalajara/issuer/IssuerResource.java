@@ -8,9 +8,11 @@ import com.gdgguadalajara.common.model.PaginatedResponse;
 import com.gdgguadalajara.common.model.dto.PaginationRequestParams;
 import com.gdgguadalajara.issuer.application.BuildRevocationList;
 import com.gdgguadalajara.issuer.application.CreateIssuer;
+import com.gdgguadalajara.issuer.application.UpdateIssuer;
 import com.gdgguadalajara.issuer.model.Issuer;
 import com.gdgguadalajara.issuer.model.dto.CreateIssuerRequest;
 import com.gdgguadalajara.issuer.model.dto.RevocationListJsonLd;
+import com.gdgguadalajara.issuer.model.dto.UpdateIssuerRequest;
 import com.gdgguadalajara.membership.model.IssuerMember;
 import com.gdgguadalajara.membership.model.MemberRole;
 import com.gdgguadalajara.security.annotations.SecuredAction;
@@ -21,6 +23,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -31,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class IssuerResource {
 
     private final CreateIssuer createIssuer;
+    private final UpdateIssuer updateIssuer;
     private final BuildRevocationList buildRevocationList;
 
     @POST
@@ -38,6 +42,14 @@ public class IssuerResource {
     @SuperAdmin
     public Issuer create(@Valid CreateIssuerRequest request) {
         return createIssuer.run(request);
+    }
+
+    @PUT
+    @Path("/{issuerUuid}")
+    @Authenticated
+    @SecuredAction({ MemberRole.OWNER })
+    public Issuer update(UUID issuerUuid, @Valid UpdateIssuerRequest request) {
+        return updateIssuer.run(issuerUuid, request);
     }
 
     @GET
