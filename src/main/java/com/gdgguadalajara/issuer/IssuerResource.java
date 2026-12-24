@@ -15,7 +15,7 @@ import com.gdgguadalajara.issuer.model.dto.RevocationListJsonLd;
 import com.gdgguadalajara.issuer.model.dto.UpdateIssuerRequest;
 import com.gdgguadalajara.membership.model.IssuerMember;
 import com.gdgguadalajara.membership.model.MemberRole;
-import com.gdgguadalajara.security.annotations.SecuredAction;
+import com.gdgguadalajara.security.annotations.OrgRole;
 import com.gdgguadalajara.security.annotations.SuperAdmin;
 
 import io.quarkus.security.Authenticated;
@@ -47,7 +47,7 @@ public class IssuerResource {
     @PUT
     @Path("/{issuerUuid}")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public Issuer update(UUID issuerUuid, @Valid UpdateIssuerRequest request) {
         return updateIssuer.run(issuerUuid, request);
     }
@@ -70,7 +70,7 @@ public class IssuerResource {
     @GET
     @Path("/{issuerUuid}/members")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public PaginatedResponse<IssuerMember> getMembers(UUID issuerUuid, @BeanParam @Valid PaginationRequestParams params) {
         return PageBuilder.of(IssuerMember.<IssuerMember>find("issuer.id = ?1", issuerUuid), params.page, params.size);
     }

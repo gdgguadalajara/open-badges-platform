@@ -13,7 +13,7 @@ import com.gdgguadalajara.membership.model.PendingMembership;
 import com.gdgguadalajara.membership.model.dto.CreateIssuerMemberRequest;
 import com.gdgguadalajara.membership.model.dto.MemberCreationResponse;
 import com.gdgguadalajara.membership.model.dto.PendingMembershipResponse;
-import com.gdgguadalajara.security.annotations.SecuredAction;
+import com.gdgguadalajara.security.annotations.OrgRole;
 
 import io.quarkus.panache.common.Sort;
 import io.quarkus.security.Authenticated;
@@ -37,7 +37,7 @@ public class MembershipResource {
     @POST
     @Path("/issuers/{issuerUuid}/accounts")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public MemberCreationResponse create(UUID issuerUuid, @Valid CreateIssuerMemberRequest request) {
         return createIssuerMember.run(issuerUuid, request);
     }
@@ -45,7 +45,7 @@ public class MembershipResource {
     @PUT
     @Path("/issuers/{issuerUuid}/accounts/{accountUuid}")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public void update(UUID issuerUuid, UUID accountUuid, @Valid CreateIssuerMemberRequest request) {
         updateIssuerMember.run(issuerUuid, accountUuid, request.role());
     }
@@ -53,7 +53,7 @@ public class MembershipResource {
     @DELETE
     @Path("/issuers/{issuerUuid}/accounts/{accountUuid}")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public void remove(UUID issuerUuid, UUID accountUuid) {
         removeIssuerMember.run(issuerUuid, accountUuid);
     }
@@ -61,7 +61,7 @@ public class MembershipResource {
     @GET
     @Path("/issuers/{issuerUuid}/invitations")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     public List<PendingMembershipResponse> listInvitations(UUID issuerUuid) {
         return PendingMembership.<PendingMembership>find(
                 "issuer.id = ?1 and expiresAt > ?2",
@@ -77,7 +77,7 @@ public class MembershipResource {
     @DELETE
     @Path("/issuers/{issuerUuid}/invitations/{invitationId}")
     @Authenticated
-    @SecuredAction({ MemberRole.OWNER })
+    @OrgRole({ MemberRole.OWNER })
     @Transactional
     public void cancelInvitation(UUID issuerUuid, UUID invitationId) {
         var invite = PendingMembership.<PendingMembership>findById(invitationId);

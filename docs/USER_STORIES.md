@@ -54,7 +54,7 @@
 Ideas adicionales detectadas a partir de la arquitectura actual para convertir en futuras historias (`HU-17+`):
 
 ### Quick Wins (Bajo esfuerzo, alto impacto)
-1. **Unificar políticas de autorización (`@OrgRole` vs `@SecuredAction`) y permitir a `ADMIN` emitir:** Definir una matriz clara de permisos donde `ADMIN` también pueda emitir insignias y crear campañas QR, mientras `OWNER` gestiona miembros y configuración de la organización.
+1. **Políticas de autorización unificadas (`@OrgRole`):** *(Completado)* Todas las rutas de organización usan `@OrgRole` (con bypass automático para `SuperAdmin`), permitiendo a `ADMIN` crear/emitir insignias y campañas QR mientras `OWNER` gestiona miembros y configuración de la organización.
 2. **Invitaciones pendientes para miembros de organización:** Permitir invitar a un futuro líder por correo antes de que haya iniciado sesión con Google; al autenticarse por primera vez, `AccountAugmentor` convierte la invitación en `IssuerMember`.
 3. **Importación masiva por CSV / pegado desde hojas de cálculo:** Subir `.csv` (`email, evidence_url`) con previsualización de válidos, duplicados e inválidos antes de emitir.
 

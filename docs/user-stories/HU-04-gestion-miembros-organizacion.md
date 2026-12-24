@@ -20,7 +20,7 @@
 
 ## Contexto
 
-La pertenencia a una organización se modela en `IssuerMember` con una restricción única `(issuer_id, account_id)` y roles `OWNER` y `ADMIN`. El acceso está protegido por `@SecuredAction({ MemberRole.OWNER })`, lo cual permite operar tanto a los `OWNER` de esa organización como a los `SuperAdmin`.
+La pertenencia a una organización se modela en `IssuerMember` con una restricción única `(issuer_id, account_id)` y roles `OWNER` y `ADMIN`. El acceso está protegido por `@OrgRole({ MemberRole.OWNER })`, lo cual permite operar tanto a los `OWNER` de esa organización como a los `SuperAdmin`.
 
 ---
 

@@ -27,7 +27,7 @@ Actualmente `IssuerResource` solo expone `POST /api/v2/issuers` (creación por S
 
 ## Criterios de Aceptación
 
-- [x] Existe el endpoint `PUT /api/v2/issuers/{issuerUuid}` protegido por `@SecuredAction({ MemberRole.OWNER })` (permite `OWNER` de esa organización y `SuperAdmin`).
+- [x] Existe el endpoint `PUT /api/v2/issuers/{issuerUuid}` protegido por `@OrgRole({ MemberRole.OWNER })` (permite `OWNER` de esa organización y `SuperAdmin`).
 - [x] Permite actualizar: `name`, `description`, `url`, `email` y logotipo.
 - [x] El logotipo puede actualizarse subiendo una imagen (PNG, JPG o SVG) que se almacena en la tabla `Image` (usando `CreateImage` / `ImageValidator`) y actualiza `logoUrl` a `/api/storage/images/{imageId}`, o bien manteniendo/ingresando una URL HTTPS válida.
 - [x] Validaciones estrictas con `jakarta.validation.constraints` (`@NotBlank`, `@Email`) y mensajes de error en español.
@@ -58,7 +58,7 @@ flowchart LR
 - **Backend:**
   - `issuer/model/dto/UpdateIssuerRequest.java` (Java `record` con validaciones).
   - `issuer/application/UpdateIssuer.java` (`@ApplicationScoped`, `@Transactional`, método `run(UUID issuerUuid, UpdateIssuerRequest request)`).
-  - Nuevo método `@PUT @Path("/{issuerUuid}")` en `issuer/IssuerResource.java` anotado con `@Authenticated` y `@SecuredAction({ MemberRole.OWNER })`.
+  - Nuevo método `@PUT @Path("/{issuerUuid}")` en `issuer/IssuerResource.java` anotado con `@Authenticated` y `@OrgRole({ MemberRole.OWNER })`.
 - **Frontend:**
   - Regenerar cliente Orval (`npm run build` / `orval`).
   - Nueva página `/organizations/[id]/edit.vue` (o modal en `/organizations/[id]/index.vue`) reutilizando `BadgeImageUploader.vue` para el logo y protegida con `OnlySuperUsersOrMembers`.

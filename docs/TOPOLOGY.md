@@ -55,7 +55,7 @@ flowchart LR
         end
 
         subgraph API["REST API (/api/*)"]
-            FILTERS["Filtros de Seguridad\nOIDC + AccountAugmentor +\nSuperAdmin / OrgRole / SecuredAction"]
+            FILTERS["Filtros de Seguridad\nOIDC + AccountAugmentor +\nSuperAdmin / OrgRole"]
             RESOURCES["JAX-RS Resources\n(Thin Controllers)"]
             USECASES["Application Layer\n(Use Cases .run())"]
         end
@@ -98,7 +98,7 @@ El código fuente en `src/main/java/com/gdgguadalajara/` sigue una división por
 flowchart TD
     subgraph Core["Módulos Transversales"]
         COMMON["common\nDomainException, PageBuilder,\nPanacheCriteria, TokenUtils"]
-        SECURITY["security\nAccountAugmentor, @SuperAdmin,\n@OrgRole, @SecuredAction,\nDomainExceptionMapper"]
+        SECURITY["security\nAccountAugmentor, @SuperAdmin,\n@OrgRole, DomainExceptionMapper"]
     end
 
     subgraph Identity["Identidad y Acceso"]
@@ -158,8 +158,6 @@ flowchart TD
     BADGE -.-> COMMON
     ASSERTION -.-> COMMON
 ```
-
-> **Nota arquitectónica actual:** Actualmente coexisten dos anotaciones de autorización por organización: `@OrgRole` (en `IssuerBadgeClassResource` e `IssuerAssertionResource`, sin bypass para SuperAdmin) y `@SecuredAction` (en `MembershipResource` y `IssuerResource#getMembers`, con bypass para SuperAdmin). Conviene documentar y eventualmente unificar ambas políticas.
 
 ---
 
@@ -316,7 +314,7 @@ sequenceDiagram
     participant OIDC as Quarkus OIDC + Google
     participant Aug as AccountAugmentor
     participant Claim as ClaimAssertions
-    participant Filter as Filtros JAX-RS<br/>(SuperAdmin / OrgRole / SecuredAction)
+    participant Filter as Filtros JAX-RS<br/>(SuperAdmin / OrgRole)
     participant Res as Resource / UseCase
 
     User->>SPA: Navega a ruta protegida
@@ -339,7 +337,7 @@ sequenceDiagram
     end
 
     User->>Filter: Petición a endpoint protegido
-    Filter->>Filter: Valida @Authenticated +<br/>@SuperAdmin / @OrgRole / @SecuredAction
+    Filter->>Filter: Valida @Authenticated +<br/>@SuperAdmin / @OrgRole
     alt Sin permisos
         Filter-->>User: 403 Forbidden (JSON error)
     else Autorizado
@@ -449,8 +447,8 @@ flowchart TB
 | **Issuer** | `GET /api/v2/issuers` | Pública | Lista paginada de organizaciones |
 | **Issuer** | `GET /api/v2/issuers/{issuerUuid}` | Pública | JSON-LD Open Badges 2.0 del emisor |
 | **Issuer** | `GET /api/v2/issuers/{issuerUuid}/revocations` | Pública | Lista de revocación Open Badges 2.0 |
-| **Issuer** | `GET /api/v2/issuers/{issuerUuid}/members` | `@SecuredAction(OWNER)` | Lista miembros de la organización |
-| **Membership** | `POST/PUT/DELETE /api/memberships/issuers/{issuerUuid}/accounts[/{accountUuid}]` | `@SecuredAction(OWNER)` | Agrega, actualiza rol o elimina miembros |
+| **Issuer** | `GET /api/v2/issuers/{issuerUuid}/members` | `@OrgRole(OWNER)` | Lista miembros de la organización |
+| **Membership** | `POST/PUT/DELETE /api/memberships/issuers/{issuerUuid}/accounts[/{accountUuid}]` | `@OrgRole(OWNER)` | Agrega, actualiza rol o elimina miembros |
 | **BadgeClass** | `GET /api/v2/badges/{uuid}` | Pública | JSON-LD Open Badges 2.0 de la insignia |
 | **BadgeClass** | `GET /api/v2/issuers/{issuerUuid}/badges` | Pública | Lista paginada de insignias de un emisor |
 | **BadgeClass** | `POST/DELETE /api/v2/issuers/{issuerUuid}/badges[/{uuid}]` | `@OrgRole(OWNER, ADMIN)` | Crea o elimina una BadgeClass |

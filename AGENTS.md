@@ -15,7 +15,7 @@ Guía de arquitectura, convenciones y reglas estrictas para agentes y desarrolla
 - **Cliente API Frontend:** Generado automáticamente desde OpenAPI (`openapi.yaml`) usando **Orval** (`npm run build` ejecuta `orval && nuxt generate`)
 - **Persistencia:** Hibernate ORM with Panache (Active Record pattern) + **Flyway** (`src/main/resources/db/migration/`)
 - **Base de Datos:** PostgreSQL (esquema principal en Flyway con tipos `uuid`, `bytea`, `timestamp with time zone`; existe dependencia legacy de SQLite en `build.gradle` para referencia local)
-- **Autenticación y Seguridad:** Quarkus OIDC (Google) + `AccountAugmentor` + filtros JAX-RS personalizados (`@SuperAdmin`, `@OrgRole`, `@SecuredAction`)
+- **Autenticación y Seguridad:** Quarkus OIDC (Google) + `AccountAugmentor` + filtros JAX-RS personalizados (`@SuperAdmin`, `@OrgRole`)
 - **Correo Electrónico:** Resend API vía Quarkus REST Client (`ResendClient`) + plantillas **Qute** (`src/main/resources/templates/`)
 - **Estándar:** Open Badges 2.0 (1EdTech) — JSON-LD, Lista de Revocación y Badge Baking (PNG `tEXt` / SVG `<openbadges:assertion>`)
 - **Utilidades:** Lombok, Jackson, Hibernate Validator, SmallRye OpenAPI, Quarkus Scheduler, Commons Codec (SHA-256)
@@ -39,7 +39,7 @@ El proyecto está organizado por **módulo de dominio** bajo `src/main/java/com/
 | `storage` | Almacenamiento binario de imágenes PNG/SVG (`Image`), validación y horneado Open Badges (`BakeImage`) |
 | `mail` | Integración con Resend (`ResendClient`) y notificaciones por correo con plantillas Qute |
 | `admin` | Endpoints de consulta administrativa y descarga de imagen horneada (`bakedimage`) |
-| `security` | `AccountAugmentor`, anotaciones (`@SuperAdmin`, `@OrgRole`, `@SecuredAction`), filtros JAX-RS y `DomainExceptionMapper` |
+| `security` | `AccountAugmentor`, anotaciones (`@SuperAdmin`, `@OrgRole`), filtros JAX-RS y `DomainExceptionMapper` |
 | `common` | `DomainException`, paginación (`PageBuilder`, `PaginatedResponse`, `PaginationRequestParams`), `PanacheCriteria` y `TokenUtils` |
 
 ### Estructura estándar para cada módulo
@@ -85,8 +85,7 @@ src/main/java/com/gdgguadalajara/[module_name]/
 - **Seguridad declarativa:**
   - `@Authenticated` para endpoints que requieren sesión OIDC.
   - `@SuperAdmin` para acciones exclusivas de administradores de plataforma.
-  - `@OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })` para acciones de miembros de una organización (requiere parámetro de ruta `issuerUuid`).
-  - `@SecuredAction({ MemberRole.OWNER })` permite además bypass automático para `SuperAdmin` (usado en gestión de membresías).
+  - `@OrgRole({ MemberRole.OWNER, MemberRole.ADMIN })` para acciones de miembros de una organización (requiere parámetro de ruta `issuerUuid` e incluye bypass automático para `SuperAdmin`).
 - **Paginación:** Usar `PaginationRequestParams`, `PageBuilder` o `PanacheCriteria` (nunca construir strings HQL dinámicos manualmente).
 - **OpenAPI + Orval:** Al modificar endpoints o DTOs, mantener las anotaciones limpias para que SmallRye OpenAPI genere `src/main/webui/openapi.yaml` y Orval regenere los servicios/modelos de TypeScript en `src/main/webui/app/services/` y `app/models/`.
 
