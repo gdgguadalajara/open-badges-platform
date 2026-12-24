@@ -23,7 +23,6 @@ import lombok.AllArgsConstructor;
 public class LinkEmail {
 
     private static final String CHAR_POOL = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final GetCurrentSession getCurrentSession;
     private final SendLinkEmailMailNotification sendLinkEmailMailNotification;
@@ -56,7 +55,7 @@ public class LinkEmail {
     }
 
     private String codeGenerator(Integer length) {
-        return RANDOM.ints(length, 0, CHAR_POOL.length())
+        return new SecureRandom().ints(length, 0, CHAR_POOL.length())
                 .mapToObj(CHAR_POOL::charAt)
                 .map(Object::toString)
                 .collect(Collectors.joining());
