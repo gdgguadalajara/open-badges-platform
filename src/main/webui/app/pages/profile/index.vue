@@ -24,8 +24,19 @@ const linkedCount = computed(() => me.value?.linkedEmails?.length || 0)
 const orgCount = computed(() => me.value?.memberships?.length || 0)
 
 onMounted(() => {
-    if (route.query.verify)
+    if (route.query.verify) {
         navigateTo({ path: '/settings', query: { verify: route.query.verify } }, { replace: true })
+        return
+    }
+    try {
+        const returnTo = sessionStorage.getItem('obp-return-to') || ''
+        if (returnTo.startsWith('/') && !returnTo.startsWith('//') && returnTo !== '/profile') {
+            sessionStorage.removeItem('obp-return-to')
+            navigateTo(returnTo, { replace: true })
+        }
+    } catch {
+        // ignore
+    }
 })
 </script>
 

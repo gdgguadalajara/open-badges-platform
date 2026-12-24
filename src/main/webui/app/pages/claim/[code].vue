@@ -79,7 +79,15 @@ const statusNotice = computed(() => {
     }
 })
 
-onMounted(loadPreview)
+onMounted(() => {
+    try {
+        if (sessionStorage.getItem('obp-return-to') === route.fullPath)
+            sessionStorage.removeItem('obp-return-to')
+    } catch {
+        // ignore
+    }
+    loadPreview()
+})
 </script>
 
 <template>

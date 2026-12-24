@@ -54,12 +54,13 @@ public class AuthenticationResource {
 
     @GET
     @Path("/login")
-    public Response login() {
+    public Response login(@QueryParam("r") String redirect) {
+        var safeRedirect = sanitizeRedirect(redirect, "/profile");
         try {
             var account = getCurrentSession.run();
             claimAssertions.run(account);
             claimPendingMemberships.run(account);
-            return Response.seeOther(URI.create("/profile")).build();
+            return Response.seeOther(URI.create(safeRedirect)).build();
         } catch (Exception e) {
             return Response.seeOther(URI.create("/register")).build();
         }
@@ -68,10 +69,17 @@ public class AuthenticationResource {
     @GET
     @Path("/logout")
     public Uni<Response> logout(@QueryParam("r") String redirect) {
-        var safeRedirect = (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")
-                && !redirect.contains("\r") && !redirect.contains("\n")) ? redirect : "/";
+        var safeRedirect = sanitizeRedirect(redirect, "/");
         return oidcSession.logout()
                 .onItem().transform(
                         v -> Response.seeOther(URI.create(safeRedirect)).build());
+    }
+
+    private String sanitizeRedirect(String redirect, String fallback) {
+        if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")
+                && !redirect.contains("\r") && !redirect.contains("\n")) {
+            return redirect;
+        }
+        return fallback;
     }
 }

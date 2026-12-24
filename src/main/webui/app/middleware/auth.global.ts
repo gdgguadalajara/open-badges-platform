@@ -16,7 +16,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     if (!isPublicRoute) {
         const status = meResponse.value?.status
         if (!status || (status >= 300 && status <= 399) || status === 401)
-            return navigateTo('/login')
+            return navigateTo(`/login?r=${encodeURIComponent(to.fullPath)}`)
         if (status === 404 && to.path !== '/register' && to.path !== '/logout')
             return navigateTo('/register')
     }
