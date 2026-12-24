@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "orval && nuxt generate",
-    "dev": "nuxt dev",
+    "dev": "orval && nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
