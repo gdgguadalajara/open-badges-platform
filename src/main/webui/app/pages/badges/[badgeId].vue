@@ -1,6 +1,7 @@
 <script setup>
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { MemberRole } from '~/models'
 import { getApiAdminBadgesUuid } from '~/services/admin-resource/admin-resource'
 
 const toast = useToast()
@@ -24,14 +25,14 @@ const sanitizedHtml = computed(() => {
     return DOMPurify.sanitize(rawHtml)
 })
 
-const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
+const copyJson = () => copy(JSON.stringify(jsonDl.value), 'Datos técnicos copiados')
 </script>
 
 <template>
     <div>
-        <NuxtLink to="/badges" class="link inline-flex items-center gap-1 text-sm mb-6">
+        <NuxtLink to="/profile" class="link inline-flex items-center gap-1 text-sm mb-6">
             <Icon name="material-symbols:arrow-back" class="text-lg" />
-            Volver a mis credenciales
+            Volver a mi perfil
         </NuxtLink>
 
         <!-- Loading -->
@@ -46,7 +47,7 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
             </div>
         </div>
 
-        <template v-else>
+        <template v-else-if="payload?.status === 200">
             <!-- Header card -->
             <div class="card card-pad relative flex flex-col lg:flex-row gap-8 items-center lg:items-start">
                 <div class="rounded-[1.5rem] border border-line-strong bg-surface-2 p-2 shrink-0">
@@ -72,16 +73,23 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
                 </div>
             </div>
 
+            <!-- Revocation (OWNER / ADMIN) -->
+            <div class="mt-4 flex justify-end">
+                <OnlyMembers :issuer-uuid="payload.data.issuer.id" :roles="[MemberRole.OWNER, MemberRole.ADMIN]">
+                    <BadgesRevokeBadge :issuer-uuid="payload.data.issuer.id" :badge-class-uuid="badgeId" />
+                </OnlyMembers>
+            </div>
+
             <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Metadata -->
                 <div class="card card-pad">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-display text-lg font-bold">Metadata</h2>
+                        <h2 class="font-display text-lg font-bold">Datos técnicos</h2>
                         <div class="flex gap-2">
-                            <button class="btn btn-outline btn-sm" @click="copyJson" aria-label="Copiar JSON-LD">
+                            <button class="btn btn-outline btn-sm" @click="copyJson" aria-label="Copiar datos técnicos">
                                 <Icon name="material-symbols:content-copy" class="text-lg" />
                             </button>
-                            <NuxtLink external :to="jsonDl.id" target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="Abrir JSON-LD">
+                            <NuxtLink external :to="jsonDl.id" target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="Abrir datos técnicos">
                                 <Icon name="material-symbols:open-in-new" class="text-lg" />
                             </NuxtLink>
                         </div>
@@ -97,7 +105,7 @@ const copyJson = () => copy(JSON.stringify(jsonDl.value), 'JSON-LD copiado')
                                 <input type="text" class="input font-mono text-xs" readonly :value="jsonDl.type" />
                             </div>
                             <div class="field">
-                                <span class="field-label font-mono text-xs uppercase tracking-wider">ID canónico</span>
+                                <span class="field-label font-mono text-xs uppercase tracking-wider">Identificador</span>
                                 <input type="text" class="input font-mono text-xs" readonly :value="badgeId" />
                             </div>
                         </div>

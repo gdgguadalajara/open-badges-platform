@@ -1,110 +1,101 @@
-create table Account (
-    isSuperAdmin boolean not null,
-    createdAt timestamp(6) with time zone not null,
-    id uuid not null,
-    email varchar(255) unique,
-    fullName varchar(255) not null,
-    primary key (id)
+-- =============================================================================
+-- Open Badges Platform — Initial Schema (PostgreSQL, snake_case, UUIDv7 PKs)
+-- =============================================================================
+
+CREATE TABLE accounts (
+    id             UUID                     NOT NULL,
+    email          VARCHAR(255),
+    full_name      VARCHAR(255)             NOT NULL,
+    is_super_admin BOOLEAN                  NOT NULL DEFAULT FALSE,
+    created_at     TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_accounts PRIMARY KEY (id),
+    CONSTRAINT uq_accounts_email UNIQUE (email)
 );
 
-create table Assertion (
-    isPublic boolean not null,
-    isRevoked boolean not null,
-    issuedOn timestamp(6) with time zone not null,
-    account_id uuid,
-    badge_class_id uuid not null,
-    id uuid not null,
-    evidence varchar(255),
-    htmlPayload TEXT,
-    jsonPayload TEXT,
-    recipientEmail varchar(255) not null,
-    revocationReason varchar(255),
-    primary key (id)
+CREATE TABLE linked_emails (
+    id                UUID                     NOT NULL,
+    account_id        UUID                     NOT NULL,
+    email             VARCHAR(255)             NOT NULL,
+    verified          BOOLEAN                  NOT NULL DEFAULT FALSE,
+    verification_code VARCHAR(255),
+    expires_at        TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT pk_linked_emails PRIMARY KEY (id),
+    CONSTRAINT fk_linked_emails_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
 );
 
-create table BadgeClass (
-    createdAt timestamp(6) with time zone not null,
-    id uuid not null,
-    image_id uuid,
-    issuer_id uuid not null,
-    criteriaMd TEXT,
-    description TEXT not null,
-    jsonPayload TEXT,
-    name varchar(255) not null,
-    primary key (id)
+CREATE INDEX idx_linked_emails_account_id ON linked_emails (account_id);
+CREATE INDEX idx_linked_emails_verification_code ON linked_emails (verification_code) WHERE verification_code IS NOT NULL;
+CREATE INDEX idx_linked_emails_unverified_expires_at ON linked_emails (expires_at) WHERE verified = FALSE;
+
+CREATE TABLE images (
+    id           UUID                     NOT NULL,
+    content_type VARCHAR(255)             NOT NULL,
+    data         BYTEA                    NOT NULL,
+    created_at   TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_images PRIMARY KEY (id)
 );
 
-create table Image (
-    createdAt timestamp(6) with time zone not null,
-    id uuid not null,
-    content_type varchar(255) not null,
-    data bytea not null,
-    primary key (id)
+CREATE TABLE issuers (
+    id           UUID                     NOT NULL,
+    name         VARCHAR(255)             NOT NULL,
+    description  TEXT                     NOT NULL,
+    url          VARCHAR(255)             NOT NULL,
+    email        VARCHAR(255)             NOT NULL,
+    logo_url     VARCHAR(255)             NOT NULL,
+    json_payload TEXT,
+    created_at   TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_issuers PRIMARY KEY (id)
 );
 
-create table Issuer (
-    createdAt timestamp(6) with time zone not null,
-    id uuid not null,
-    description TEXT not null,
-    email varchar(255) not null,
-    jsonPayload TEXT,
-    logoUrl varchar(255) not null,
-    name varchar(255) not null,
-    url varchar(255) not null,
-    primary key (id)
+CREATE TABLE issuer_members (
+    id         UUID                     NOT NULL,
+    issuer_id  UUID                     NOT NULL,
+    account_id UUID                     NOT NULL,
+    role       VARCHAR(32)              NOT NULL,
+    created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_issuer_members PRIMARY KEY (id),
+    CONSTRAINT uq_issuer_members_issuer_account UNIQUE (issuer_id, account_id),
+    CONSTRAINT chk_issuer_members_role CHECK (role IN ('OWNER', 'ADMIN')),
+    CONSTRAINT fk_issuer_members_issuer FOREIGN KEY (issuer_id) REFERENCES issuers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_issuer_members_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
 );
 
-create table IssuerMember (
-    createdAt timestamp(6) with time zone not null,
-    account_id uuid not null,
-    id uuid not null,
-    issuer_id uuid not null,
-    role varchar(255) not null check ((role in ('OWNER','ADMIN'))),
-    primary key (id),
-    constraint uc_issuer_account unique (issuer_id, account_id)
+CREATE INDEX idx_issuer_members_account_id ON issuer_members (account_id);
+
+CREATE TABLE badge_classes (
+    id           UUID                     NOT NULL,
+    issuer_id    UUID                     NOT NULL,
+    image_id     UUID,
+    name         VARCHAR(255)             NOT NULL,
+    description  TEXT                     NOT NULL,
+    criteria_md  TEXT,
+    json_payload TEXT,
+    created_at   TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_badge_classes PRIMARY KEY (id),
+    CONSTRAINT fk_badge_classes_issuer FOREIGN KEY (issuer_id) REFERENCES issuers (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_badge_classes_image FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE SET NULL
 );
 
-create table LinkedEmail (
-    verified boolean,
-    expiresAt timestamp(6) with time zone not null,
-    account_id uuid not null,
-    id uuid not null,
-    email varchar(255) not null,
-    verificationCode varchar(255),
-    primary key (id)
+CREATE INDEX idx_badge_classes_issuer_created_at ON badge_classes (issuer_id, created_at DESC);
+
+CREATE TABLE assertions (
+    id                UUID                     NOT NULL,
+    badge_class_id    UUID                     NOT NULL,
+    account_id        UUID,
+    recipient_email   VARCHAR(255)             NOT NULL,
+    json_payload      TEXT,
+    html_payload      TEXT,
+    is_public         BOOLEAN                  NOT NULL DEFAULT FALSE,
+    is_revoked        BOOLEAN                  NOT NULL DEFAULT FALSE,
+    revocation_reason VARCHAR(255),
+    evidence          VARCHAR(255),
+    issued_on         TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT pk_assertions PRIMARY KEY (id),
+    CONSTRAINT uq_assertions_badge_recipient UNIQUE (badge_class_id, recipient_email),
+    CONSTRAINT fk_assertions_badge_class FOREIGN KEY (badge_class_id) REFERENCES badge_classes (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_assertions_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE SET NULL
 );
 
-alter table if exists Assertion 
-    add constraint FKnv0hwl3p56f65n3os94ycak9 
-    foreign key (account_id) 
-    references Account;
-
-alter table if exists Assertion 
-    add constraint FKl86oees7l6rth6s2ou7iffmia 
-    foreign key (badge_class_id) 
-    references BadgeClass;
-
-alter table if exists BadgeClass 
-    add constraint FKd71s39n1pxg0p59r6v8n7n2o5 
-    foreign key (image_id) 
-    references Image;
-
-alter table if exists BadgeClass 
-    add constraint FK3kcqbac2fwb90b946q140q0l9 
-    foreign key (issuer_id) 
-    references Issuer;
-
-alter table if exists IssuerMember 
-    add constraint FK69hwfax8jslspd1a2kyx7ic24 
-    foreign key (account_id) 
-    references Account;
-
-alter table if exists IssuerMember 
-    add constraint FK35ahik3j72fatu53a75ewbhnd 
-    foreign key (issuer_id) 
-    references Issuer;
-
-alter table if exists LinkedEmail 
-    add constraint FKqb4ofn2tlc11fpkfsr28sct49 
-    foreign key (account_id) 
-    references Account;
+CREATE INDEX idx_assertions_account_id ON assertions (account_id) WHERE account_id IS NOT NULL;
+CREATE INDEX idx_assertions_unclaimed_recipient ON assertions (recipient_email) WHERE account_id IS NULL;
+CREATE INDEX idx_assertions_badge_revoked ON assertions (badge_class_id) WHERE is_revoked = TRUE;

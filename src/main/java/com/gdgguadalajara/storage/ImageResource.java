@@ -17,9 +17,15 @@ public class ImageResource {
         var image = Image.<Image>findById(uuid);
         if (image == null)
             return Response.status(Response.Status.NOT_FOUND).build();
-        return Response.ok(image.data)
+
+        var response = Response.ok(image.data)
                 .header("Content-Type", image.contentType)
-                .header("Cache-Control", "public, max-age=86400, immutable")
-                .build();
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "public, max-age=86400, immutable");
+
+        if ("image/svg+xml".equalsIgnoreCase(image.contentType))
+            response.header("Content-Security-Policy", "default-src 'none'; sandbox");
+
+        return response.build();
     }
 }

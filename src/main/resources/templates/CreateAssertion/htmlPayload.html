@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{assertion.badgeClass.name} - Otorgado a {assertion.account.fullName}</title>
+    <title>{assertion.badgeClass.name} — {assertion.account.fullName ?: 'Destinatario pendiente'}</title>
     <meta name="description" content="{assertion.badgeClass.description}">
     <link rel="canonical" href="{baseUrl}/api/v2/assertions/{assertion.id}">
 
@@ -16,13 +16,13 @@
     <meta property="og:url" content="{baseUrl}/api/v2/assertions/{assertion.id}">
     <meta property="og:title" content="{assertion.badgeClass.name}">
     <meta property="og:description"
-        content="Acreditación oficial emitida por {assertion.badgeClass.issuer.name} para {assertion.account.fullName}">
+        content="Acreditación oficial emitida por {assertion.badgeClass.issuer.name} para {assertion.account.fullName ?: 'Destinatario pendiente'}">
     <meta property="og:image" content="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
     <meta property="og:image:alt" content="Imagen de la insignia {assertion.badgeClass.name}">
     <meta property="og:locale" content="es_MX">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{assertion.badgeClass.name} - {assertion.account.fullName}">
+    <meta name="twitter:title" content="{assertion.badgeClass.name} — {assertion.account.fullName ?: 'Destinatario pendiente'}">
     <meta name="twitter:description" content="{assertion.badgeClass.description}">
     <meta name="twitter:image" content="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
 
@@ -30,134 +30,241 @@
         href="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}">
 
     <script type="application/ld+json">
-        {assertion.jsonPayload.raw}
+        {assertion.jsonPayload.replace('</', '<\\/').raw}
     </script>
 
     <style>
-        body {
-            padding: 0;
-            margin: 0;
+        * {
+            box-sizing: border-box;
         }
-
-        .badge-container {
-            max-width: 800px;
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background: #EEF2F7;
+            color: #0B1B33;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+        }
+        .certificate {
+            max-width: 680px;
             margin: 0 auto;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            border: 1px solid #e2e8f0;
+            background: #FFFFFF;
+            border: 1px solid #DCE4EC;
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(11, 27, 51, 0.05), 0 12px 32px -12px rgba(11, 27, 51, 0.16);
         }
-
-        .badge-header {
-            background: #1e293b;
-            color: #ffffff;
-            padding: 20px;
+        .seal-bar {
+            height: 4px;
+            background: #E8B545;
+        }
+        .revoked-banner {
+            background: #D64545;
+            color: #FFFFFF;
+            padding: 14px 24px;
             text-align: center;
         }
-
-        .badge-body {
-            padding: 30px;
+        .revoked-banner strong {
+            font-size: 14px;
+            display: block;
+        }
+        .revoked-banner p {
+            font-size: 13px;
+            margin: 4px 0 0;
+            opacity: 0.95;
+        }
+        .header {
+            background: #0B1B33;
+            color: #FFFFFF;
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .issuer-meta {
+            font-size: 12px;
+            color: #94A8BF;
+        }
+        .issuer-link {
+            display: block;
+            margin-top: 2px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #FFFFFF;
+            text-decoration: none;
+        }
+        .issuer-link:hover {
+            text-decoration: underline;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-valid {
+            background: rgba(232, 181, 69, 0.18);
+            color: #F2CF7A;
+            border: 1px solid rgba(232, 181, 69, 0.35);
+        }
+        .status-revoked {
+            background: rgba(214, 69, 69, 0.2);
+            color: #FCA5A5;
+            border: 1px solid rgba(214, 69, 69, 0.4);
+        }
+        .body {
+            padding: 36px 32px;
             text-align: center;
         }
-
+        .badge-frame {
+            display: inline-block;
+            padding: 12px;
+            background: #F8FAFC;
+            border: 1px solid #DCE4EC;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
         .badge-image {
-            width: 180px;
-            height: 180px;
+            display: block;
+            width: 192px;
+            height: 192px;
             object-fit: contain;
-            margin-bottom: 20px;
             border-radius: 12px;
         }
-
         .badge-title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #0f172a;
-            margin: 10px 0;
-        }
-
-        .recipient-info {
-            margin: 20px 0;
-            padding: 15px;
-            background: #f8fafc;
-            border-radius: 8px;
-        }
-
-        .label {
-            font-size: 15px;
-            text-transform: uppercase;
-            color: #64748b;
-            letter-spacing: 0.05em;
-        }
-
-        .value {
-            font-size: 16px;
+            margin: 0 0 12px;
+            font-size: 26px;
             font-weight: 600;
-            color: #1e293b;
+            color: #0B1B33;
+            line-height: 1.25;
+        }
+        .badge-desc {
+            margin: 0 auto 28px;
+            max-width: 520px;
+            font-size: 15px;
+            color: #40536B;
+        }
+        .recipient-box {
+            margin: 0 0 24px;
+            padding: 16px 20px;
+            background: #F8FAFC;
+            border: 1px solid #DCE4EC;
+            border-radius: 12px;
+        }
+        .meta-label {
+            display: block;
+            font-size: 12px;
+            color: #40536B;
+        }
+        .recipient-name {
             display: block;
             margin-top: 4px;
-        }
-
-        .badge-footer {
-            padding: 20px;
-            background: #f1f5f9;
-            text-align: center;
-            border-top: 1px solid #e2e8f0;
-        }
-
-        .verify-button {
-            display: inline-block;
-            padding: 10px 20px;
-            background: #2563eb;
-            color: #ffffff;
-            text-decoration: none;
-            border-radius: 6px;
+            font-size: 18px;
             font-weight: 600;
-            font-size: 14px;
+            color: #0B1B33;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            text-align: left;
+            padding-top: 20px;
+            border-top: 1px solid #DCE4EC;
+        }
+        .meta-value {
+            display: block;
+            margin-top: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: #0B1B33;
+            word-break: break-all;
+        }
+        .footer {
+            padding: 20px 32px;
+            background: #F8FAFC;
+            border-top: 1px solid #DCE4EC;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #40536B;
+        }
+        .footer a {
+            color: #0E7490;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 
 <body>
-    <div class="badge-container">
-        <div class="badge-header">
-            <div class="label" style="color: #94a3b8;">Emisor Autorizado</div>
-            <a href="{baseUrl}/organizations/{assertion.badgeClass.issuer.id}" target="_blank"
-                style="font-size: 20px; font-weight: 600; margin-top: 10px; color: #ffffff;">
-                {assertion.badgeClass.issuer.name}
-            </a>
+    <div class="certificate">
+        <div class="seal-bar"></div>
+        {#if assertion.isRevoked}
+        <div class="revoked-banner">
+            <strong>Esta credencial fue revocada</strong>
+            {#if assertion.revocationReason}
+            <p>Motivo: {assertion.revocationReason}</p>
+            {/if}
+        </div>
+        {/if}
+
+        <div class="header">
+            <div>
+                <span class="issuer-meta">Emitida por</span>
+                <a href="{baseUrl}/organizations/{assertion.badgeClass.issuer.id}" target="_blank" class="issuer-link">
+                    {assertion.badgeClass.issuer.name}
+                </a>
+            </div>
+            {#if assertion.isRevoked}
+            <span class="status-pill status-revoked">Revocada</span>
+            {#else}
+            <span class="status-pill status-valid">Verificable</span>
+            {/if}
         </div>
 
-        <div class="badge-body">
-            <img src="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}" alt="{assertion.badgeClass.name}"
-                class="badge-image">
+        <div class="body">
+            <div class="badge-frame">
+                <img src="{baseUrl}/api/storage/images/{assertion.badgeClass.image.id}" alt="{assertion.badgeClass.name}"
+                    class="badge-image">
+            </div>
             <h1 class="badge-title">{assertion.badgeClass.name}</h1>
-            <p style="color: #475569; font-size: 14px; line-height: 1.5;">{assertion.badgeClass.description}</p>
+            <p class="badge-desc">{assertion.badgeClass.description}</p>
 
-            <div class="recipient-info">
-                <span class="label">Otorgado a</span>
-                <span class="value">{assertion.account.fullName}</span>
+            <div class="recipient-box">
+                <span class="meta-label">Otorgada a</span>
+                <span class="recipient-name">{assertion.account.fullName ?: 'Destinatario pendiente'}</span>
             </div>
 
-            <div style="display: flex; justify-content: space-around; text-align: left;">
+            <div class="meta-grid">
                 <div>
-                    <span class="label">Fecha</span>
-                    <span class="value" style="font-size: 12px;">{assertion.issuedOn}</span>
+                    <span class="meta-label">Fecha de emisión</span>
+                    <span class="meta-value">{assertion.issuedOn}</span>
                 </div>
                 <div>
-                    <span class="label">ID de Verificación</span>
-                    <span class="value" style="font-family: monospace; font-size: 12px;">
-                        {assertion.id}
-                    </span>
+                    <span class="meta-label">ID de verificación</span>
+                    <span class="meta-value">{assertion.id}</span>
                 </div>
             </div>
         </div>
 
-        <div class="badge-footer">
-            <p style="font-size: 15px; color: #94a3b8; margin-top: 15px;">
-                Esta es una credencial digital verificable protegida por el estándar Open Badges v2.0.
-            </p>
+        <div class="footer">
+            <span>Insignia verificable · Open Badges 2.0</span>
+            <span>
+                <a href="https://openbadgesvalidator.imsglobal.org/" target="_blank" rel="noopener">Verificar autenticidad</a>
+                &nbsp;·&nbsp;
+                <a href="{baseUrl}/api/v2/issuers/{assertion.badgeClass.issuer.id}/revocations" target="_blank">Lista de revocación</a>
+                &nbsp;·&nbsp;
+                <a href="{baseUrl}/badges/{assertion.badgeClass.id}" target="_blank">Ver criterios</a>
+            </span>
         </div>
     </div>
 </body>

@@ -4,42 +4,45 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "issuers")
 public class Issuer extends PanacheEntityBase {
 
     @Id
-    @GeneratedValue
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    @Column(name = "id", nullable = false, updatable = false)
     public UUID id;
 
-    @Column(nullable = false)
+    @Column(name = "name", nullable = false)
     public String name;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     public String description;
 
-    @Column(nullable = false)
+    @Column(name = "url", nullable = false)
     public String url;
 
-    @Column(nullable = false)
+    @Column(name = "email", nullable = false)
     public String email;
 
-    @Column(nullable = false)
+    @Column(name = "logo_url", nullable = false)
     public String logoUrl;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "json_payload", columnDefinition = "TEXT")
     @JsonRawValue
     public String jsonPayload;
-    
+
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     public Instant createdAt;
 }

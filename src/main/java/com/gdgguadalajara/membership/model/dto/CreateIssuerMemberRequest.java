@@ -4,9 +4,10 @@ import java.util.UUID;
 
 import com.gdgguadalajara.membership.model.MemberRole;
 
-public record CreateIssuerMemberRequest(
-                UUID accountUuid,
-                String email,
-                MemberRole role) {
+import jakarta.validation.constraints.NotNull;
 
+public record CreateIssuerMemberRequest(
+        UUID accountUuid,
+        String email,
+        @NotNull(message = "El rol es obligatorio") MemberRole role) {
 }

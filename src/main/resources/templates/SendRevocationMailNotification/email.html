@@ -1,0 +1,59 @@
+{@String baseUrl}
+{@com.gdgguadalajara.assertion.model.Assertion assertion}
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aviso de revocación — {assertion.badgeClass.name}</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#EEF2F7;color:#0B1B33;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#EEF2F7;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#FFFFFF;border:1px solid #DCE4EC;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="height:4px;background-color:#D64545;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="background-color:#0B1B33;padding:24px 32px;text-align:left;">
+              <div style="font-size:12px;color:#94A8BF;margin-bottom:4px;">Aviso de estado de credencial</div>
+              <div style="font-size:18px;font-weight:600;color:#FFFFFF;">{assertion.badgeClass.issuer.name}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px 0;font-size:20px;font-weight:600;color:#0B1B33;">
+                Tu insignia ha sido revocada
+              </h1>
+              <p style="margin:0 0 16px 0;font-size:15px;color:#40536B;">
+                La organización <strong style="color:#0B1B33;">{assertion.badgeClass.issuer.name}</strong> ha revocado la credencial <strong style="color:#0B1B33;">{assertion.badgeClass.name}</strong> y la ha retirado de tu perfil público.
+              </p>
+              {#if assertion.revocationReason}
+              <div style="background-color:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:14px 16px;margin-bottom:24px;">
+                <div style="font-size:12px;font-weight:600;color:#991B1B;margin-bottom:4px;">Motivo indicado</div>
+                <div style="font-size:14px;color:#7F1D1D;">{assertion.revocationReason}</div>
+              </div>
+              {/if}
+              <p style="margin:0;font-size:13px;color:#40536B;">
+                Si consideras que esto es un error, contacta directamente al emisor en <strong style="color:#0B1B33;">{assertion.badgeClass.issuer.email}</strong>.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#F8FAFC;border-top:1px solid #DCE4EC;padding:18px 32px;text-align:center;">
+              <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#40536B;margin-bottom:4px;">
+                ID: {assertion.id}
+              </div>
+              <div style="font-size:12px;color:#40536B;">Open Badges Platform — {baseUrl}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+
+</html>

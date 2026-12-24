@@ -17,18 +17,14 @@ dependencies {
     implementation 'io.quarkus:quarkus-qute'
     implementation 'io.quarkus:quarkus-oidc'
     implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
-    implementation 'io.quarkus:quarkus-elytron-security'
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.quarkus:quarkus-flyway'
     implementation 'io.quarkus:quarkus-smallrye-openapi'
     implementation 'io.quarkus:quarkus-rest-jackson'
     implementation 'io.quarkus:quarkus-hibernate-orm-panache'
     implementation 'io.quarkus:quarkus-hibernate-validator'
-    implementation 'io.quarkiverse.jdbc:quarkus-jdbc-sqlite:3.0.11'
     implementation 'io.quarkiverse.quinoa:quarkus-quinoa:2.7.1'
     implementation 'io.quarkus:quarkus-arc'
-    implementation 'io.quarkus:quarkus-hibernate-orm'
-    implementation 'io.freefair.lombok:io.freefair.lombok.gradle.plugin:8.13.1'
     implementation 'commons-codec:commons-codec:1.17.1'
 
     testImplementation 'io.quarkus:quarkus-junit5'

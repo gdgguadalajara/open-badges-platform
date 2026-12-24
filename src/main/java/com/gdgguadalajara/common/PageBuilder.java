@@ -15,7 +15,7 @@ public class PageBuilder {
         var totalRecords = paginatedQuery.count();
         var totalPages = (totalRecords == 0) ? 0 : (int) Math.ceil((double) totalRecords / pageSize);
         var nextPage = (pageIndex < totalPages) ? pageIndex + 1 : null;
-        var prevPage = (pageIndex > 1) ? pageIndex - 1 : null;
+        var prevPage = (pageIndex > 1 && totalPages > 0) ? Math.min(pageIndex - 1, totalPages) : null;
         var meta = new PaginationMeta(
                 totalRecords,
                 panacheIndex + 1,

@@ -37,7 +37,7 @@
             </ul>
 
             <h3>5. Propiedad y Portabilidad</h3>
-            <p>El Recipiente posee una licencia perpetua para compartir y descargar su insignia "horneada" (con metadatos inyectados). El Emisor se reserva el derecho de <strong>revocar</strong> una insignia únicamente en casos de error administrativo, fraude probado o violación a los códigos de conducta de la comunidad.</p>
+            <p>El Recipiente posee una licencia perpetua para compartir y descargar su insignia (con sus datos de verificación incluidos). El Emisor se reserva el derecho de <strong>revocar</strong> una insignia únicamente en casos de error administrativo, fraude probado o violación a los códigos de conducta de la comunidad.</p>
 
             <h3>6. Modificaciones y Jurisdicción</h3>
             <p>El Host se reserva el derecho de actualizar estos términos para adaptarlos a cambios técnicos o legales en su jurisdicción. El uso continuo de la plataforma tras el login implica la aceptación de la versión vigente.</p>

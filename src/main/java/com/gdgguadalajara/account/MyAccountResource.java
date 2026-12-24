@@ -9,6 +9,7 @@ import com.gdgguadalajara.account.model.dto.LinkEmailRequest;
 import com.gdgguadalajara.account.model.dto.UpdateAccountRequest;
 
 import io.quarkus.security.Authenticated;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -27,7 +28,7 @@ public class MyAccountResource {
 
     @POST
     @Path("/linked-emails")
-    public LinkedEmail linkEmail(LinkEmailRequest request) {
+    public LinkedEmail linkEmail(@Valid LinkEmailRequest request) {
         return linkEmail.run(request);
     }
 
@@ -39,7 +40,7 @@ public class MyAccountResource {
     }
 
     @PUT
-    public Account update(UpdateAccountRequest request) {
+    public Account update(@Valid UpdateAccountRequest request) {
         return updateAccount.run(request);
     }
 }

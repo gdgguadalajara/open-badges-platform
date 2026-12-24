@@ -1,171 +1,111 @@
 <script setup>
-import { getApiMeAccountConfirmLinkedEmailsCode, postApiMeAccountLinkedEmails, putApiMeAccount } from '~/services/my-account-resource/my-account-resource';
-
-const { me, fetchMe } = useAuth()
-const toast = useToast()
-const router = useRouter()
+const { me } = useAuth()
 const route = useRoute()
 
-const editNameOpen = ref(false)
-const linkEmailOpen = ref(false)
-const confirmEmailOpen = ref(false)
-
-const onEditNameSubmit = (e) => putApiMeAccount({ name: e.target.name.value })
-    .then(_ => fetchMe())
-    .then(_ => e.target.reset())
-    .then(_ => { editNameOpen.value = false })
-    .then(_ => toast.success({ message: 'Nombre actualizado' }))
-    .catch(_ => toast.error({ message: 'Error al actualizar el nombre' }))
-
-const onLinkEmailSubmit = (e) => postApiMeAccountLinkedEmails({ email: e.target.email.value })
-    .then(_ => e.target.reset())
-    .then(_ => { linkEmailOpen.value = false })
-    .then(_ => toast.success({ message: 'Vinculación de email en proceso, revisa tu bandeja de entrada' }))
-    .catch(_ => toast.error({ message: 'Error al vincular el email' }))
-
-const onConfirmLinkEmailSubmit = (e) => confirmEmail(e.target.code.value)
-
-const confirmEmail = (code) => getApiMeAccountConfirmLinkedEmailsCode(code)
-    .then(({ status }) => status == 200 ? Promise.resolve() : Promise.reject())
-    .then(_ => toast.success({ message: 'Correo verificado con éxito. Tus insignias han sido reclamadas.' }))
-    .then(_ => fetchMe())
-    .catch(_ => toast.error({ message: 'Hubo un problema al verificar tu correo. El código podría haber expirado.' }))
-    .finally(_ => { confirmEmailOpen.value = false })
-    .finally(_ => router.replace({ query: {} }))
+const profileUrl = computed(() => `${window.location.origin}/u/${me.value?.account?.id}`)
 
 const initials = computed(() => {
     const name = me?.value?.account?.fullName || ''
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
 
+const avatarUrl = computed(() =>
+    me.value?.account?.avatarImageId ? `/api/storage/images/${me.value.account.avatarImageId}` : null
+)
+
+const roleLine = computed(() => {
+    const title = me.value?.account?.jobTitle
+    const company = me.value?.account?.company
+    if (title && company) return `${title} en ${company}`
+    return title || company || ''
+})
+
+const linkedCount = computed(() => me.value?.linkedEmails?.length || 0)
+const orgCount = computed(() => me.value?.memberships?.length || 0)
+
 onMounted(() => {
-    if (route.query.verify)
-        confirmEmail(route.query.verify)
+    if (route.query.verify) {
+        navigateTo({ path: '/settings', query: { verify: route.query.verify } }, { replace: true })
+        return
+    }
+    try {
+        const returnTo = sessionStorage.getItem('obp-return-to') || ''
+        if (returnTo.startsWith('/') && !returnTo.startsWith('//') && returnTo !== '/profile') {
+            sessionStorage.removeItem('obp-return-to')
+            navigateTo(returnTo, { replace: true })
+        }
+    } catch {
+        // ignore
+    }
 })
 </script>
 
 <template>
-    <div>
-        <div class="page-head">
-            <h1 class="page-title">Mi perfil</h1>
-            <p class="page-sub">Gestiona tu identidad y los correos asociados a tus credenciales.</p>
-        </div>
+    <div class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
+        <!-- Left profile sidebar -->
+        <aside class="card p-5 flex flex-col gap-5 lg:sticky lg:top-24">
+            <img v-if="avatarUrl" :src="avatarUrl" :alt="me?.account?.fullName || 'Foto de perfil'"
+                class="h-20 w-20 rounded-2xl object-cover border border-line-strong shrink-0" />
+            <span v-else class="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0b1b33] border border-line-strong text-2xl font-semibold text-white shrink-0">
+                {{ initials || '?' }}
+            </span>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Identity card -->
-            <div class="card card-pad flex flex-col items-center text-center gap-4 lg:col-span-1">
-                <div class="relative">
-                    <span class="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0e7490] to-[#0b1b33] text-3xl font-bold text-white shadow-card-hover">
-                        {{ initials || '?' }}
-                    </span>
-                    <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-success text-white border-2 border-surface">
-                        <Icon name="material-symbols:verified" class="text-base" />
-                    </span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <h2 class="font-display text-xl font-bold">{{ me?.account?.fullName }}</h2>
-                    <p class="text-sm text-ink-soft">{{ me?.account?.email }}</p>
-                </div>
-                <button class="btn btn-outline btn-sm" @click="editNameOpen = true">
-                    <Icon name="material-symbols:edit" class="text-lg" />
-                    Editar nombre
-                </button>
+            <div class="flex flex-col gap-1 min-w-0">
+                <h1 class="font-display text-2xl font-semibold tracking-tight leading-snug text-ink break-words">
+                    {{ me?.account?.fullName }}
+                </h1>
+                <p v-if="roleLine" class="text-sm text-ink break-words">{{ roleLine }}</p>
+                <p class="text-sm text-ink-soft break-all">{{ me?.account?.email }}</p>
             </div>
 
-            <!-- Emails -->
-            <div class="card card-pad lg:col-span-2 flex flex-col gap-5">
-                <div class="flex items-center justify-between gap-4 flex-wrap">
-                    <h2 class="font-display text-lg font-bold">Emails vinculados</h2>
-                    <div class="flex gap-2 flex-wrap">
-                        <button class="btn btn-primary btn-sm" @click="linkEmailOpen = true">
-                            <Icon name="material-symbols:mail" class="text-lg" />
-                            Vincular email
-                        </button>
-                        <button class="btn btn-outline btn-sm" @click="confirmEmailOpen = true">
-                            <Icon name="material-symbols:mark-email-read" class="text-lg" />
-                            Confirmar código
-                        </button>
-                    </div>
-                </div>
-                <div class="divider m-0"></div>
-                <ul class="flex flex-col gap-3">
-                    <li class="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">
-                        <Icon name="material-symbols:mail" class="text-xl text-teal" />
-                        <span class="flex-1 text-sm font-medium">{{ me?.account?.email }}</span>
-                        <span class="badge badge-gold">Predeterminado</span>
-                    </li>
-                    <li v-for="email in me?.linkedEmails" :key="email" class="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">
-                        <Icon name="material-symbols:mail" class="text-xl text-teal" />
-                        <span class="flex-1 text-sm font-medium">{{ email }}</span>
-                    </li>
-                    <li v-if="!me?.linkedEmails?.length" class="text-sm text-ink-soft py-2">
-                        No tienes emails adicionales vinculados.
-                    </li>
-                </ul>
+            <ProfileLinks
+                :website-url="me?.account?.websiteUrl"
+                :github-url="me?.account?.githubUrl"
+                :gitlab-url="me?.account?.gitlabUrl"
+                :linkedin-url="me?.account?.linkedinUrl"
+                :stackoverflow-url="me?.account?.stackoverflowUrl"
+                :x-url="me?.account?.xUrl"
+            />
+
+            <div v-if="linkedCount > 0 || orgCount > 0" class="border-t border-line pt-4 flex flex-col gap-2.5 text-sm">
+                <NuxtLink v-if="linkedCount > 0" to="/settings"
+                    class="flex items-center gap-2.5 text-ink-soft hover:text-ink transition-colors">
+                    <Icon name="material-symbols:mail-outline" class="text-[18px] shrink-0" />
+                    <span class="tabular">{{ linkedCount }} {{ linkedCount === 1 ? 'correo vinculado' : 'correos vinculados' }}</span>
+                </NuxtLink>
+                <NuxtLink v-if="orgCount > 0" to="/hubs"
+                    class="flex items-center gap-2.5 text-ink-soft hover:text-ink transition-colors">
+                    <Icon name="material-symbols:domain" class="text-[18px] shrink-0" />
+                    <span class="tabular">{{ orgCount }} {{ orgCount === 1 ? 'organización' : 'organizaciones' }}</span>
+                </NuxtLink>
             </div>
+
+            <div class="border-t border-line pt-4 flex items-center justify-between gap-2">
+                <NuxtLink to="/settings" class="btn btn-outline btn-sm">
+                    <Icon name="material-symbols:edit" class="text-[18px]" />
+                    Editar perfil
+                </NuxtLink>
+                <div class="flex items-center gap-1.5">
+                    <NuxtLink v-if="me?.account?.id" :to="`/u/${me.account.id}`" target="_blank"
+                        class="btn btn-outline btn-icon btn-sm"
+                        aria-label="Ver perfil público"
+                        title="Ver perfil público">
+                        <Icon name="material-symbols:visibility" class="text-[18px]" />
+                    </NuxtLink>
+                    <button v-if="me?.account?.id" type="button"
+                        class="btn btn-outline btn-icon btn-sm"
+                        aria-label="Copiar enlace de perfil público"
+                        title="Copiar enlace de perfil"
+                        @click="copy(profileUrl, 'Enlace de perfil copiado')">
+                        <Icon name="material-symbols:share" class="text-[18px]" />
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right badges gallery -->
+        <div class="min-w-0">
+            <ProfileMyCredentials />
         </div>
     </div>
-
-    <!-- Edit name dialog -->
-    <Teleport to="body">
-        <div v-if="editNameOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="editNameOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Actualizar nombre</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="editNameOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onEditNameSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="name">Nombre completo</label>
-                        <input id="name" type="text" name="name" class="input" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Actualizar</button>
-                </form>
-            </div>
-        </div>
-    </Teleport>
-
-    <!-- Link email dialog -->
-    <Teleport to="body">
-        <div v-if="linkEmailOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="linkEmailOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Vincular nuevo email</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="linkEmailOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onLinkEmailSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="new-email">Email</label>
-                        <input id="new-email" type="email" name="email" class="input" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Vincular</button>
-                </form>
-            </div>
-        </div>
-    </Teleport>
-
-    <!-- Confirm email dialog -->
-    <Teleport to="body">
-        <div v-if="confirmEmailOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="confirmEmailOpen = false">
-            <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-card-hover" role="dialog" aria-modal="true">
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="font-display text-lg font-bold">Código de confirmación</h3>
-                    <button class="btn btn-ghost btn-icon" aria-label="Cerrar" @click="confirmEmailOpen = false">
-                        <Icon name="material-symbols:close" class="text-xl" />
-                    </button>
-                </div>
-                <form @submit.prevent="onConfirmLinkEmailSubmit" class="flex flex-col gap-5">
-                    <div class="field">
-                        <label class="field-label" for="code">Código</label>
-                        <input id="code" type="text" name="code" class="input font-mono" required />
-                    </div>
-                    <button class="btn btn-primary btn-block">Confirmar</button>
-                </form>
-            </div>
-        </div>
-    </Teleport>
 </template>

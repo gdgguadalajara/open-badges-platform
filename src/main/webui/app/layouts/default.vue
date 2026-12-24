@@ -9,7 +9,7 @@ onBeforeUnmount(() => { mobileOpen.value = false })
 const navLinks = computed(() => {
     const links = []
     if (me.value) {
-        links.push({ to: '/badges', label: 'Mis credenciales', icon: 'material-symbols:workspace-premium' })
+        links.push({ to: '/profile', label: 'Mi perfil', icon: 'material-symbols:person' })
         if (me.value.memberships?.length > 0)
             links.push({ to: '/hubs', label: 'Mis organizaciones', icon: 'material-symbols:hub' })
         if (me.value.account?.isSuperAdmin)
@@ -22,6 +22,10 @@ const initials = computed(() => {
     const name = me.value?.account?.fullName || ''
     return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
+
+const avatarUrl = computed(() =>
+    me.value?.account?.avatarImageId ? `/api/storage/images/${me.value.account.avatarImageId}` : null
+)
 </script>
 
 <template>
@@ -58,30 +62,32 @@ const initials = computed(() => {
                     <button class="btn btn-ghost btn-icon lg:hidden" aria-label="Abrir menú" :aria-expanded="mobileOpen"
                         @click="mobileOpen = !mobileOpen">
                         <div class="relative w-5 h-4">
-                            <span class="absolute left-0 top-0 h-0.5 w-full bg-ink transition-all duration-300"
-                                :class="mobileOpen ? 'top-1/2 -translate-y-1/2 rotate-45' : ''"></span>
+                            <span class="absolute left-0 h-0.5 w-full bg-ink transition-all duration-300"
+                                :class="mobileOpen ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-0'"></span>
                             <span class="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 w-full bg-ink transition-all duration-300"
                                 :class="mobileOpen ? 'opacity-0' : ''"></span>
-                            <span class="absolute left-0 bottom-0 h-0.5 w-full bg-ink transition-all duration-300"
-                                :class="mobileOpen ? 'bottom-1/2 translate-y-1/2 -rotate-45' : ''"></span>
+                            <span class="absolute left-0 h-0.5 w-full bg-ink transition-all duration-300"
+                                :class="mobileOpen ? 'bottom-1/2 translate-y-1/2 -rotate-45' : 'bottom-0'"></span>
                         </div>
                     </button>
 
                     <template v-if="me == null">
-                        <NuxtLink v-if="meResponse?.status == 404" to="/logout?r=login" class="btn btn-outline btn-sm">
+                        <NuxtLink v-if="meResponse?.status == 404" to="/logout?r=/login" class="btn btn-outline btn-sm">
                             Usar otra cuenta
                         </NuxtLink>
-                        <NuxtLink v-else :to="'/login?r=' + $route.path" class="btn btn-primary btn-sm">
+                        <NuxtLink v-else :to="'/login?r=' + encodeURIComponent($route.path)" class="btn btn-primary btn-sm">
                             Iniciar sesión
                         </NuxtLink>
                     </template>
                     <div v-else class="relative group">
                         <button class="btn btn-ghost !p-1.5 rounded-full" aria-haspopup="menu" aria-label="Menú de usuario">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0e7490] to-[#0b1b33] text-sm font-bold text-white">
+                            <img v-if="avatarUrl" :src="avatarUrl" :alt="me?.account?.fullName || 'Avatar'"
+                                class="h-9 w-9 rounded-full object-cover border border-line-strong" />
+                            <span v-else class="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1b33] text-sm font-semibold text-white">
                                 {{ initials || '?' }}
                             </span>
                         </button>
-                        <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0
+                        <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0
                             absolute right-0 top-full mt-2 w-60 rounded-2xl border border-line bg-surface p-2 shadow-card-hover
                             transition-all duration-300 origin-top-right" role="menu">
                             <div class="px-3 py-2 border-b border-line mb-1">
@@ -90,13 +96,13 @@ const initials = computed(() => {
                             </div>
                             <NuxtLink to="/profile" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
                                 <Icon name="material-symbols:person" class="text-lg" />
-                                Perfil
+                                Mi perfil
                             </NuxtLink>
-                            <NuxtLink to="/badges" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
-                                <Icon name="material-symbols:workspace-premium" class="text-lg" />
-                                Mis credenciales
+                            <NuxtLink to="/settings" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors" role="menuitem">
+                                <Icon name="material-symbols:settings" class="text-lg" />
+                                Configuración
                             </NuxtLink>
-                            <NuxtLink to="/logout?r=" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
+                            <NuxtLink to="/logout?r=/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" role="menuitem">
                                 <Icon name="material-symbols:logout" class="text-lg" />
                                 Cerrar sesión
                             </NuxtLink>
@@ -113,10 +119,15 @@ const initials = computed(() => {
                         <Icon :name="link.icon" class="text-xl" />
                         {{ link.label }}
                     </NuxtLink>
-                    <NuxtLink v-if="me" to="/profile" @click="mobileOpen = false"
+                    <NuxtLink v-if="me" to="/settings" @click="mobileOpen = false"
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-teal hover:bg-teal-soft transition-colors">
-                        <Icon name="material-symbols:person" class="text-xl" />
-                        Perfil
+                        <Icon name="material-symbols:settings" class="text-xl" />
+                        Configuración
+                    </NuxtLink>
+                    <NuxtLink v-if="me" to="/logout?r=/" @click="mobileOpen = false"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
+                        <Icon name="material-symbols:logout" class="text-xl" />
+                        Cerrar sesión
                     </NuxtLink>
                 </nav>
             </div>
@@ -136,7 +147,7 @@ const initials = computed(() => {
                     <div class="flex flex-col items-center md:items-start gap-3">
                         <AppLogo with-wordmark :size="32" />
                         <p class="text-sm text-ink-soft text-center md:text-left max-w-sm">
-                            Reconocimiento soberano, inmutable y conforme a estándares.
+                            Insignias digitales verificables para comunidades y eventos.
                         </p>
                     </div>
                     <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Legal">

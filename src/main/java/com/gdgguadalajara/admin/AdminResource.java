@@ -4,6 +4,10 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+import org.jboss.logging.Logger;
+
+import com.gdgguadalajara.account.model.Account;
+import com.gdgguadalajara.assertion.application.ClaimAssertions;
 import com.gdgguadalajara.assertion.model.Assertion;
 import com.gdgguadalajara.authentication.application.GetCurrentSession;
 import com.gdgguadalajara.badgeclass.model.BadgeClass;
@@ -28,8 +32,11 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class AdminResource {
 
+    private static final Logger LOG = Logger.getLogger(AdminResource.class);
+
     private final GetCurrentSession getCurrentSession;
     private final BakeImage bakeImage;
+    private final ClaimAssertions claimAssertions;
 
     @GET
     @Path("/issuers/{uuid}")
@@ -43,10 +50,10 @@ public class AdminResource {
     @GET
     @Path("/badges/{uuid}")
     public BadgeClass readBadgeByUuid(UUID uuid) {
-        var baadge = BadgeClass.<BadgeClass>findById(uuid);
-        if (baadge == null)
+        var badge = BadgeClass.<BadgeClass>findById(uuid);
+        if (badge == null)
             throw DomainException.notFound("Credencial no encontrada");
-        return baadge;
+        return badge;
     }
 
     @GET
@@ -54,6 +61,7 @@ public class AdminResource {
     @Authenticated
     public PaginatedResponse<Assertion> readAssertions(@BeanParam @Valid PaginationRequestParams request) {
         var account = getCurrentSession.run();
+        claimAssertions.run(account);
         return PageBuilder.of(Assertion.find("account", account), request);
     }
 
@@ -63,16 +71,9 @@ public class AdminResource {
     public Assertion readAssertionByUuid(UUID assertionUuid) {
         var account = getCurrentSession.run();
         var assertion = Assertion.<Assertion>findById(assertionUuid);
-        if (assertion == null)
+        if (assertion == null || !canAccessAssertion(account, assertion))
             throw DomainException.notFound("Acreditación no encontrada");
-        if (account.isSuperAdmin
-                || assertion.account.id.equals(account.id)
-                || IssuerMember.find(
-                        "account.id = ?1 and issuer.id = ?2",
-                        account.id,
-                        assertion.badgeClass.issuer.id).count() > 0)
-            return assertion;
-        throw DomainException.notFound("Acreditación no encontrada");
+        return assertion;
     }
 
     @GET
@@ -81,37 +82,49 @@ public class AdminResource {
     public Response readAssertionBakedImageByUuid(UUID assertionUuid) {
         var account = getCurrentSession.run();
         var assertion = Assertion.<Assertion>findById(assertionUuid);
-        if (assertion == null)
+        if (assertion == null || !canAccessAssertion(account, assertion))
             throw DomainException.notFound("Acreditación no encontrada");
+
+        var contentType = assertion.badgeClass.image.contentType;
+        var ext = switch (contentType) {
+            case "image/png" -> ".png";
+            case "image/svg+xml" -> ".svg";
+            default -> throw DomainException.badRequest("Formato de imagen no soportado: " + contentType);
+        };
+
+        byte[] imageBaked;
         try {
-            var imageBaked = bakeImage.bake(assertion);
-            if (account.isSuperAdmin
-                    || assertion.account.id.equals(account.id)
-                    || IssuerMember.find(
-                            "account.id = ?1 and issuer.id = ?2",
-                            account.id,
-                            assertion.badgeClass.issuer.id).count() > 0) {
-                var ext = switch (assertion.badgeClass.image.contentType) {
-                    case "image/png" -> ".png";
-                    case "image/svg+xml" -> ".svg";
-                    default -> throw DomainException
-                            .badRequest("Formato de imagen no soportado: " + assertion.badgeClass.image.contentType);
-                };
-                var fileName = assertion.badgeClass.name.toLowerCase()
-                        .replaceAll("[^a-z0-9]", "-")
-                        .replaceAll("-+", "-")
-                        + ext;
-                var encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8)
-                        .replace("+", "%20");
-                return Response.ok(imageBaked)
-                        .header(HttpHeaders.CONTENT_DISPOSITION,
-                                "attachment; filename=\"" + fileName + "\"; filename*=UTF-8''" + encodedFileName)
-                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400, immutable")
-                        .build();
-            }
+            imageBaked = bakeImage.bake(assertion);
+        } catch (DomainException e) {
+            throw e;
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOG.errorf(e, "Error horneando imagen para acreditación %s", assertionUuid);
+            throw DomainException.badRequest("No se pudo generar la imagen horneada de la insignia");
         }
-        throw DomainException.notFound("Acreditación no encontrada");
+
+        var fileName = assertion.badgeClass.name.toLowerCase()
+                .replaceAll("[^a-z0-9]", "-")
+                .replaceAll("-+", "-")
+                + ext;
+        var encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return Response.ok(imageBaked)
+                .header(HttpHeaders.CONTENT_TYPE, contentType)
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + fileName + "\"; filename*=UTF-8''" + encodedFileName)
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .build();
+    }
+
+    private boolean canAccessAssertion(Account account, Assertion assertion) {
+        if (Boolean.TRUE.equals(account.isSuperAdmin))
+            return true;
+        if (assertion.account != null && assertion.account.id.equals(account.id))
+            return true;
+        return IssuerMember.find(
+                "account.id = ?1 and issuer.id = ?2",
+                account.id,
+                assertion.badgeClass.issuer.id).count() > 0;
     }
 }

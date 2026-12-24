@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @ApplicationScoped
 @RequiredArgsConstructor
+@Transactional
 public class UpdateIssuerMember {
 
     public IssuerMember run(UUID issuerUuid, UUID accountUuid, MemberRole role) {
@@ -19,10 +20,14 @@ public class UpdateIssuerMember {
                 .firstResult();
         if (member == null)
             throw DomainException.notFound("Miembro no encontrado");
+        if (member.role == MemberRole.OWNER && role != MemberRole.OWNER) {
+            long ownerCount = IssuerMember.count("issuer.id = ?1 and role = ?2", issuerUuid, MemberRole.OWNER);
+            if (ownerCount <= 1)
+                throw DomainException.badRequest("No se puede degradar al último propietario de la organización");
+        }
         return run(member, role);
     }
 
-    @Transactional
     public IssuerMember run(IssuerMember member, MemberRole role) {
         member.role = role;
         member.persistAndFlush();
