@@ -16,18 +16,18 @@ public class ClaimTokenService {
 
     public static final int WINDOW_SECONDS = 30;
     private static final String CODE_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     public String generateShortCode(int length) {
+        var random = new SecureRandom();
         var sb = new StringBuilder(length);
         for (int i = 0; i < length; i++)
-            sb.append(CODE_CHARS.charAt(RANDOM.nextInt(CODE_CHARS.length())));
+            sb.append(CODE_CHARS.charAt(random.nextInt(CODE_CHARS.length())));
         return sb.toString();
     }
 
     public String generateSecret() {
         byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
+        new SecureRandom().nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 

@@ -6,6 +6,8 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -48,8 +50,13 @@ public class Account extends PanacheEntityBase {
     @Column(name = "stackoverflow_url", length = 255)
     public String stackoverflowUrl;
 
+    @JsonProperty("xUrl")
     @Column(name = "x_url", length = 255)
     public String xUrl;
+
+    public String getXUrl() {
+        return this.xUrl;
+    }
 
     @Column(name = "avatar_image_id")
     public UUID avatarImageId;
